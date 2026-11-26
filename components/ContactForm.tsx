@@ -52,8 +52,15 @@ export function ContactForm() {
     setError("");
     setSent(false);
 
+    if (form.website) {
+      setForm(emptyForm);
+      setSent(true);
+      setSubmitting(false);
+      return;
+    }
+
     try {
-      const response = await fetch("/api/contact", {
+      const response = await fetch("https://formsubmit.co/ajax/ramliancung41@gmail.com", {
         method: "POST",
         headers: {
           Accept: "application/json",
@@ -64,12 +71,19 @@ export function ContactForm() {
           email,
           subject,
           message,
-          website: form.website,
+          _replyto: email,
+          _subject: `[CodeAndBuild] ${subject}`,
+          _template: "table",
+          _captcha: "false",
         }),
       });
-      const data = (await response.json().catch(() => null)) as { error?: string } | null;
-      if (!response.ok) {
-        setError(data?.error || "We could not send your message. Try again in a moment.");
+      const data = (await response.json().catch(() => null)) as {
+        success?: boolean | string;
+        message?: string;
+      } | null;
+      const delivered = data?.success === true || data?.success === "true";
+      if (!delivered) {
+        setError("We could not send your message. Try again in a moment.");
         return;
       }
       setForm(emptyForm);

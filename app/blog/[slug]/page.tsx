@@ -5,39 +5,39 @@ import { ArticleBody } from "@/components/ArticleBody";
 import { ArticleCard } from "@/components/ArticleCard";
 import { CoverImage } from "@/components/CoverImage";
 import { JsonLd } from "@/components/JsonLd";
+import { ShareBar } from "@/components/ShareBar";
+import { ViewTracker } from "@/components/ViewTracker";
 import {
   MobileTableOfContents,
   TableOfContents,
 } from "@/components/TableOfContents";
 import { formatDate } from "@/lib/format";
-import {
-  getAllPosts,
-  getHeadings,
-  getPost,
-  getRelatedPosts,
-} from "@/lib/posts";
+import { getPostBySlug, getPosts, relatedPosts } from "@/lib/content";
+import { getHeadings } from "@/lib/posts";
 import { absoluteUrl, site } from "@/lib/site";
+import { getTopicForPost } from "@/lib/topics";
 
 type BlogPageProps = {
   params: Promise<{ slug: string }>;
 };
 
-export function generateStaticParams() {
-  return getAllPosts().map((post) => ({ slug: post.slug }));
+export async function generateStaticParams() {
+  return (await getPosts()).map((post) => ({ slug: post.slug }));
 }
 
-export const dynamicParams = false;
+export const dynamicParams = true;
+export const revalidate = 300;
 
 export async function generateMetadata({ params }: BlogPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const post = getPost(slug);
+  const post = await getPostBySlug(slug);
 
   if (!post) {
     return { title: "Guide not found" };
   }
 
   return {
-    title: post.title,
+    title: post.seoTitle ? { absolute: post.seoTitle } : post.title,
     description: post.description,
     authors: [{ name: post.author ?? site.name, url: site.url }],
     alternates: {
@@ -45,37 +45,35 @@ export async function generateMetadata({ params }: BlogPageProps): Promise<Metad
     },
     openGraph: {
       type: "article",
-      title: post.title,
+      title: post.seoTitle ?? post.title,
       description: post.description,
       url: `/blog/${post.slug}`,
       publishedTime: post.date,
       modifiedTime: post.date,
       tags: post.tags,
-      ...(post.coverImage
-        ? {
-            images: [
-              {
-                url: post.coverImage,
-                alt: post.title,
-              },
-            ],
-          }
-        : {}),
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: post.title,
+      description: post.description,
     },
   };
 }
 
 export default async function BlogPostPage({ params }: BlogPageProps) {
   const { slug } = await params;
-  const post = getPost(slug);
+  const posts = await getPosts();
+  const post = posts.find((item) => item.slug === slug);
 
   if (!post) {
     notFound();
   }
 
   const toc = getHeadings(post.content);
-  const related = getRelatedPosts(post.slug);
+  const related = relatedPosts(posts, post);
+  const topic = getTopicForPost(post);
   const url = absoluteUrl(`/blog/${post.slug}`);
+  const shareImage = post.coverImage ? absoluteUrl(post.coverImage) : undefined;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -92,11 +90,10 @@ export default async function BlogPostPage({ params }: BlogPageProps) {
         keywords: post.tags.join(", "),
         articleSection: post.category,
         ...(post.coverImage ? { image: absoluteUrl(post.coverImage) } : {}),
-        author: {
-          "@type": "Organization",
-          name: post.author ?? site.name,
-          url: site.url,
-        },
+        author:
+          post.author && !post.author.includes("Team")
+            ? { "@type": "Person", name: post.author, url: absoluteUrl("/about") }
+            : { "@type": "Organization", name: post.author ?? site.name, url: site.url },
         publisher: {
           "@type": "Organization",
           name: site.name,
@@ -115,8 +112,8 @@ export default async function BlogPostPage({ params }: BlogPageProps) {
           {
             "@type": "ListItem",
             position: 2,
-            name: "Guides",
-            item: absoluteUrl("/#guides"),
+            name: topic.name,
+            item: absoluteUrl(`/topics/${topic.slug}`),
           },
           {
             "@type": "ListItem",
@@ -132,8 +129,9 @@ export default async function BlogPostPage({ params }: BlogPageProps) {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 lg:py-16">
       <JsonLd data={jsonLd} />
+      <ViewTracker slug={post.slug} />
       <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,42rem)_16rem]">
-        <article>
+        <article className="min-w-0">
           <header>
             <nav aria-label="Breadcrumb">
               <ol className="flex flex-wrap items-center gap-2 font-mono text-xs text-muted">
@@ -144,8 +142,8 @@ export default async function BlogPostPage({ params }: BlogPageProps) {
                 </li>
                 <li aria-hidden="true">/</li>
                 <li>
-                  <Link href="/#guides" className="hover:text-foreground">
-                    Guides
+                  <Link href={`/topics/${topic.slug}`} className="hover:text-foreground">
+                    {topic.name}
                   </Link>
                 </li>
                 <li aria-hidden="true">/</li>
@@ -174,11 +172,14 @@ export default async function BlogPostPage({ params }: BlogPageProps) {
                 </li>
               ))}
             </ul>
+            <div className="mt-6">
+              <ShareBar url={url} title={post.title} image={shareImage} />
+            </div>
             {post.coverImage ? (
               <div className="relative mt-8 aspect-[16/9] overflow-hidden rounded-2xl border border-border">
                 <CoverImage
                   src={post.coverImage}
-                  alt={post.title}
+                  alt={post.coverAlt ?? post.title}
                   priority
                   sizes="(min-width: 1024px) 42rem, 100vw"
                 />
@@ -187,6 +188,17 @@ export default async function BlogPostPage({ params }: BlogPageProps) {
           </header>
           <MobileTableOfContents items={toc} />
           <ArticleBody blocks={post.content} />
+          <div className="mt-12 rounded-2xl border border-border bg-card p-6">
+            <p className="text-lg font-semibold tracking-tight text-foreground">
+              Found this useful? Send it to someone building the same thing.
+            </p>
+            <p className="mt-2 text-sm leading-6 text-muted">
+              Sharing is the main way new readers find {site.name}. One click posts this guide with its cover image.
+            </p>
+            <div className="mt-5">
+              <ShareBar url={url} title={post.title} image={shareImage} label="Share this guide" />
+            </div>
+          </div>
         </article>
         <aside className="hidden lg:block">
           <div className="sticky top-24">
@@ -196,8 +208,16 @@ export default async function BlogPostPage({ params }: BlogPageProps) {
       </div>
       {related.length > 0 ? (
         <section className="mt-16 border-t border-border pt-10">
-          <h2 className="text-xl font-semibold tracking-tight text-foreground">More guides</h2>
-          <div className="mt-6 grid gap-5 sm:grid-cols-2">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <h2 className="text-xl font-semibold tracking-tight text-foreground">Read next</h2>
+            <Link
+              href={`/topics/${topic.slug}`}
+              className="text-sm font-medium text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent"
+            >
+              All {topic.name} guides
+            </Link>
+          </div>
+          <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {related.map((item) => (
               <ArticleCard key={item.slug} post={item} headingLevel={3} />
             ))}

@@ -168,11 +168,14 @@ export function TranslateSelect() {
       <div className="relative shrink-0">
         <select
           id="site-language"
-          value={language}
+          value={language === "en" ? "" : language}
           translate="no"
           onChange={(event) => onChange(event.target.value as LanguageCode)}
-          className="notranslate h-8 w-[7.25rem] appearance-none rounded-full border border-border bg-[#111827] pl-3 pr-7 text-xs text-white outline-none transition-colors hover:bg-[#1f2937] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:w-40"
+          className="notranslate h-8 w-[8.5rem] appearance-none rounded-full border border-border bg-[#111827] pl-3 pr-7 text-xs text-white outline-none transition-colors hover:bg-[#1f2937] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:w-40"
         >
+          <option value="" disabled hidden>
+            Select language
+          </option>
           {languages.map((item) => (
             <option key={item.code} value={item.code}>
               {item.label}

@@ -1,3 +1,13 @@
+import { businessGuides } from "./guides/business";
+import { codingGuides } from "./guides/coding";
+import { filmGuides } from "./guides/film";
+import { gameGuides } from "./guides/game";
+import { glassGuides } from "./guides/glass";
+import { practiceGuides } from "./guides/practice";
+import { videoGuides } from "./guides/video";
+import { viralGuides } from "./guides/viral";
+import { webGuides } from "./guides/web";
+
 export type PostBlock =
   | { type: "paragraph"; text: string }
   | { type: "heading"; level: 2 | 3; id: string; text: string }
@@ -5,7 +15,8 @@ export type PostBlock =
   | { type: "code"; language: string; filename: string; code: string }
   | { type: "note"; title: string; text: string }
   | { type: "steps"; items: { title: string; text: string }[] }
-  | { type: "table"; headers: string[]; rows: string[][] };
+  | { type: "table"; headers: string[]; rows: string[][] }
+  | { type: "figure"; src: string; alt: string; caption: string };
 
 export type Post = {
   slug: string;
@@ -19,6 +30,8 @@ export type Post = {
   tags: string[];
   author?: string;
   coverImage?: string;
+  coverAlt?: string;
+  seoTitle?: string;
   content: PostBlock[];
 };
 
@@ -28,6 +41,380 @@ export type TocItem = {
 };
 
 const posts: Post[] = [
+  ...businessGuides,
+  ...viralGuides,
+  ...glassGuides,
+  ...practiceGuides,
+  ...filmGuides,
+  ...webGuides,
+  ...videoGuides,
+  ...gameGuides,
+  ...codingGuides,
+  {
+    slug: "15-minute-ai-love-story-video",
+    title: "How to Make a 15-Minute AI Love Story Video Content Creators Can Finish",
+    description:
+      "A timed love-story structure, a cinematic image prompt, and a shot list for a 15-minute romance video you can edit from short AI clips.",
+    excerpt:
+      "A timed love-story structure, a cinematic image prompt, and a shot list for a 15-minute romance video you can edit from short AI clips.",
+    category: "AI Art",
+    date: "2026-10-05",
+    readingMinutes: 8,
+    featured: true,
+    author: "CodeAndBuild Team",
+    coverImage: "/images/ai-love-story-bridge.jpg",
+    tags: ["AI Art", "Video", "Story", "Creators"],
+    content: [
+      {
+        type: "paragraph",
+        text: "A 15-minute love story is an edit, not one generated clip. Video models still work best in shots of about 5 to 10 seconds. You write the story, generate a still for each beat, turn the important beats into short clips, and cut them under one voiceover. The picture on this page is the cold open: two adults on a rainy bridge.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "idea",
+        text: "The story in one line",
+      },
+      {
+        type: "paragraph",
+        text: "They met on a rainy bridge, built a quiet life, almost missed each other, and chose to come back to the same lamp. Keep the cast to two adults. A third face is what makes a long AI video fall apart.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "clock",
+        text: "Fifteen minutes, six chapters",
+      },
+      {
+        type: "table",
+        headers: ["Time", "Chapter", "What the viewer feels"],
+        rows: [
+          ["0:00–0:45", "Cold open", "The bridge, the lamp, the almost-touch. No names yet."],
+          ["0:45–3:00", "Meet", "How they ended up on that bridge the first time."],
+          ["3:00–6:30", "Ordinary days", "Coffee, a shared walk, one joke only they know."],
+          ["6:30–9:30", "The crack", "A missed train, an unsent message, distance."],
+          ["9:30–12:00", "The choice", "Each of them alone, then one decision to return."],
+          ["12:00–15:00", "Return", "Same bridge, same lamp, a different ending."],
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "still",
+        text: "Prompt for the cover still",
+      },
+      {
+        type: "paragraph",
+        text: "Generate this first and lock the look. Every later shot should repeat the coats, the rain, and the lamp color so the edit feels like one film.",
+      },
+      {
+        type: "code",
+        language: "text",
+        filename: "still-prompt.txt",
+        code: "Cinematic photoreal wide still, 16:9. Two adults in their late twenties, fully clothed, standing on a rain-wet city bridge at blue hour. She wears a camel coat, he wears a dark wool jacket. They face each other a step apart under a warm streetlamp, cool city bokeh behind them, wet pavement reflections, shallow depth of field, anamorphic, elegant and emotional, no text, no logos.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "shots",
+        text: "Turn each chapter into clips",
+      },
+      {
+        type: "paragraph",
+        text: "Plan about 12 to 18 shots. A 15-minute cut does not need 15 minutes of generated footage. Hold stills, add a slow push-in, and let the voiceover carry the minutes between the moving shots.",
+      },
+      {
+        type: "list",
+        ordered: true,
+        items: [
+          "**Cold open, 8 seconds.** Dolly in on the two of them under the lamp. Use the still as the first frame.",
+          "**Meet, 8 seconds.** The same bridge, earlier, one of them arriving while the other is already there.",
+          "**Ordinary days, 3 clips.** A cafe window, a shared umbrella, hands on a railing. Same wardrobe.",
+          "**The crack, 2 clips.** An empty seat on a train. A phone face-down on a table.",
+          "**The choice, 2 clips.** Each person alone in their own room, then one of them putting the coat on.",
+          "**Return, 10 seconds.** The bridge again. They stop a step apart. End before a kiss if the faces start to drift.",
+        ],
+      },
+      {
+        type: "heading",
+        level: 3,
+        id: "clip-prompt",
+        text: "Clip prompt pattern",
+      },
+      {
+        type: "code",
+        language: "text",
+        filename: "clip-prompt.txt",
+        code: "8-second cinematic clip, 24 fps, 16:9. Same two adults as the reference still: camel coat and dark wool jacket, rainy bridge, warm streetlamp, blue city bokeh. One camera move only, a slow dolly forward. Natural motion, faces stay consistent with the reference, no text, no logos.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "edit",
+        text: "How to finish it as a creator",
+      },
+      {
+        type: "steps",
+        items: [
+          {
+            title: "Write the voiceover first",
+            text: "About 1,900 to 2,100 words reads near 15 minutes at a calm pace. Record that before you generate clips, so the pictures follow the words.",
+          },
+          {
+            title: "Lock one reference still",
+            text: "Feed the bridge image into every clip that shows their faces. New faces in chapter four are the usual failure.",
+          },
+          {
+            title: "Cut for the sentence, not the clip",
+            text: "If a generated shot looks wrong after two seconds, use those two seconds. The voiceover is what makes the runtime.",
+          },
+          {
+            title: "Label it",
+            text: "Say in the description that the pictures are generated. Do not present the couple as real people.",
+          },
+        ],
+      },
+      {
+        type: "note",
+        title: "What this page includes",
+        text: "The cover is the opening still, generated for this guide. A full 15-minute file is the edit you build from the shot list above.",
+      },
+    ],
+  },
+  {
+    slug: "social-logins-google-facebook-nextjs-supabase",
+    title: "How to Add Social Logins (Google & Facebook) to Next.js App with Supabase",
+    description:
+      "Turn on Google and Facebook sign-in with Supabase Auth, start the OAuth flow from the browser, and finish it in a Next.js callback route.",
+    excerpt:
+      "Turn on Google and Facebook sign-in with Supabase Auth, start the OAuth flow from the browser, and finish it in a Next.js callback route.",
+    category: "Next.js",
+    date: "2026-10-03",
+    readingMinutes: 9,
+    featured: true,
+    author: "CodeAndBuild Team",
+    coverImage: "/images/supabase-social-login-ai.jpg",
+    tags: ["Next.js", "Supabase", "Auth", "OAuth"],
+    content: [
+      {
+        type: "paragraph",
+        text: "Supabase Auth already speaks OAuth. Your Next.js app starts the redirect, and a callback route trades the returned code for a session cookie. The examples below use the public anon key in the browser. Keep the service-role key on the server, and do not commit either value.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "providers",
+        text: "Turn the providers on",
+      },
+      {
+        type: "paragraph",
+        text: "In the Supabase dashboard, open Authentication, then Providers. Enable Google and Facebook. Each provider asks for a client id and a client secret from that platform's developer console.",
+      },
+      {
+        type: "list",
+        ordered: true,
+        items: [
+          "Create a Google OAuth client and a Facebook app. Copy each client id and secret into the matching Supabase provider form.",
+          "On Google and Facebook, set the allowed redirect to your project callback: `https://<project-ref>.supabase.co/auth/v1/callback`. That address belongs to Supabase, not to your Next.js app.",
+          "In Supabase, under Authentication and URL configuration, add the addresses your app will return to: `http://localhost:3000/auth/callback` and `https://your-domain.com/auth/callback`.",
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "env",
+        text: "Environment variables",
+      },
+      {
+        type: "paragraph",
+        text: "Put the project URL and the anon key in `.env.local`. Both are safe to expose to the browser. The service-role key is not, so leave it out of any `NEXT_PUBLIC_` variable.",
+      },
+      {
+        type: "code",
+        language: "text",
+        filename: ".env.local",
+        code: "NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co\nNEXT_PUBLIC_SUPABASE_ANON_KEY=<your-anon-key>",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "sign-in",
+        text: "Start the OAuth redirect",
+      },
+      {
+        type: "paragraph",
+        text: "`signInWithOAuth` sends the browser to Google or Facebook, then back to the `redirectTo` URL you pass. Use your own origin so local and production each return to the right callback.",
+      },
+      {
+        type: "code",
+        language: "tsx",
+        filename: "lib/sign-in.ts",
+        code: [
+          '"use client";',
+          "",
+          'import { createBrowserClient } from "@supabase/ssr";',
+          "",
+          "const supabase = createBrowserClient(",
+          "  process.env.NEXT_PUBLIC_SUPABASE_URL!,",
+          "  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,",
+          ");",
+          "",
+          'type Provider = "google" | "facebook";',
+          "",
+          "export async function signInWith(provider: Provider) {",
+          "  const redirectTo = `${window.location.origin}/auth/callback`;",
+          "",
+          "  const { error } = await supabase.auth.signInWithOAuth({",
+          "    provider,",
+          "    options: { redirectTo },",
+          "  });",
+          "",
+          "  if (error) throw error;",
+          "}",
+        ].join("\n"),
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "callback",
+        text: "Exchange the code for a session",
+      },
+      {
+        type: "paragraph",
+        text: "Supabase sends the user back to `/auth/callback` with a `code` query parameter. The route handler gives that code to `exchangeCodeForSession`, which writes the auth cookies. Only follow a `next` path that starts with `/`, so the parameter cannot redirect to another site.",
+      },
+      {
+        type: "code",
+        language: "ts",
+        filename: "app/auth/callback/route.ts",
+        code: [
+          'import { createServerClient } from "@supabase/ssr";',
+          'import { cookies } from "next/headers";',
+          'import { NextResponse } from "next/server";',
+          "",
+          "export async function GET(request: Request) {",
+          "  const { searchParams, origin } = new URL(request.url);",
+          "  const code = searchParams.get(\"code\");",
+          "  const next = searchParams.get(\"next\") ?? \"/\";",
+          "  const safeNext = next.startsWith(\"/\") ? next : \"/\";",
+          "",
+          "  if (code) {",
+          "    const cookieStore = await cookies();",
+          "    const supabase = createServerClient(",
+          "      process.env.NEXT_PUBLIC_SUPABASE_URL!,",
+          "      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,",
+          "      {",
+          "        cookies: {",
+          "          getAll() {",
+          "            return cookieStore.getAll();",
+          "          },",
+          "          setAll(cookiesToSet) {",
+          "            cookiesToSet.forEach(({ name, value, options }) => {",
+          "              cookieStore.set(name, value, options);",
+          "            });",
+          "          },",
+          "        },",
+          "      },",
+          "    );",
+          "",
+          "    const { error } = await supabase.auth.exchangeCodeForSession(code);",
+          "    if (!error) {",
+          "      return NextResponse.redirect(`${origin}${safeNext}`);",
+          "    }",
+          "  }",
+          "",
+          "  return NextResponse.redirect(`${origin}/login?error=auth`);",
+          "}",
+        ].join("\n"),
+      },
+      {
+        type: "heading",
+        level: 3,
+        id: "callback-notes",
+        text: "What the callback is doing",
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          "Read `code` from the query string. Without it, there is no session to create.",
+          "Build a server client that can read and write cookies through `next/headers`.",
+          "Call `exchangeCodeForSession` once. Supabase sets the access and refresh cookies.",
+          "Redirect into the app. If the exchange fails, send the user to the login page with an error flag.",
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "buttons",
+        text: "Login buttons",
+      },
+      {
+        type: "paragraph",
+        text: "The buttons only call `signInWith`. Tailwind handles the layout. Google stays on a light button so the label remains readable. Facebook uses its blue. Both are `type=\"button\"` so they do not submit a surrounding form.",
+      },
+      {
+        type: "code",
+        language: "tsx",
+        filename: "components/SocialLogin.tsx",
+        code: [
+          '"use client";',
+          "",
+          "import { signInWith } from \"@/lib/sign-in\";",
+          "",
+          "export function SocialLogin() {",
+          "  return (",
+          "    <div className=\"mx-auto flex w-full max-w-sm flex-col gap-3 rounded-2xl border border-white/10 bg-zinc-950 p-6\">",
+          "      <h2 className=\"text-lg font-semibold text-white\">Continue</h2>",
+          "      <button",
+          "        type=\"button\"",
+          "        onClick={() => signInWith(\"google\")}",
+          "        className=\"rounded-xl bg-white px-4 py-2.5 text-sm font-medium text-zinc-950 transition-colors hover:bg-zinc-200\"",
+          "      >",
+          "        Continue with Google",
+          "      </button>",
+          "      <button",
+          "        type=\"button\"",
+          "        onClick={() => signInWith(\"facebook\")}",
+          "        className=\"rounded-xl bg-[#1877F2] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#1668d6]\"",
+          "      >",
+          "        Continue with Facebook",
+          "      </button>",
+          "    </div>",
+          "  );",
+          "}",
+        ].join("\n"),
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "check",
+        text: "Check the round trip",
+      },
+      {
+        type: "steps",
+        items: [
+          {
+            title: "Install the client",
+            text: "From the app, run `npm install @supabase/supabase-js @supabase/ssr`.",
+          },
+          {
+            title: "Click a provider",
+            text: "The browser should leave your site, land on Google or Facebook, and return to `/auth/callback`.",
+          },
+          {
+            title: "Confirm the session",
+            text: "After the redirect home, `supabase.auth.getUser()` on the server should return the signed-in user. If it does not, the callback URL is missing from the Supabase allow list, or the provider secret does not match.",
+          },
+        ],
+      },
+      {
+        type: "note",
+        title: "This guide stays on the page",
+        text: "The route file above is an example for the app you are building. This publication does not mount that callback, and it does not start an OAuth session.",
+      },
+    ],
+  },
   {
     slug: "how-to-get-google-adsense-approved",
     title: "How to Get Google AdSense Approved: The Checklist Reviewers Actually Use",
@@ -149,7 +536,7 @@ const posts: Post[] = [
       "A copy-ready 4K prompt for an 8-second time-travel short set in the year 3000, with camera move, lens, and color grade.",
     category: "AI Art",
     date: "2026-10-01",
-    readingMinutes: 4,
+    readingMinutes: 6,
     featured: true,
     author: "CodeAndBuild Team",
     coverImage: "/images/year-3000-time-travel.jpg",
@@ -205,6 +592,22 @@ const posts: Post[] = [
         ],
       },
       {
+        type: "heading",
+        level: 2,
+        id: "checklist",
+        text: "Render checklist",
+      },
+      {
+        type: "list",
+        ordered: true,
+        items: [
+          "Paste the prompt into a 4K-capable video model (Runway, Kling, Luma, or Sora).",
+          "Lock 3840×2160, 24 fps, about 8 seconds, one continuous camera move.",
+          "Reject clips that cut away from the traveler or invent on-screen titles.",
+          "Export, then label the short as AI-generated before you publish it.",
+        ],
+      },
+      {
         type: "note",
         title: "Where to render it",
         text: "Paste the prompt into a video model that exports 4K, such as Runway, Kling, Luma, or Sora, and set the output to 3840×2160. Label the clip as generated.",
@@ -220,7 +623,7 @@ const posts: Post[] = [
       "Copy a photorealistic Flux prompt for a night street portrait with blue neon rim light, a warm streetlamp, and a shallow 85mm background.",
     category: "AI Art",
     date: "2026-10-01",
-    readingMinutes: 4,
+    readingMinutes: 6,
     featured: true,
     author: "CodeAndBuild Team",
     coverImage: "/images/ai-portrait-neon-rim.jpg",
@@ -259,6 +662,23 @@ const posts: Post[] = [
         ],
       },
       {
+        type: "heading",
+        level: 2,
+        id: "how-to-run",
+        text: "How to run the prompt",
+      },
+      {
+        type: "list",
+        ordered: true,
+        items: [
+          "Paste the prompt into Flux or another photoreal model.",
+          "Generate 4 images and keep the face with clean anatomy.",
+          "If the rim light vanishes, raise the words \"cool blue neon rim light\" earlier in the prompt.",
+          "Export at least 1024px on the long edge before you post.",
+          "Caption the result as AI-generated.",
+        ],
+      },
+      {
         type: "note",
         title: "Label the result",
         text: "Say the picture is generated. Do not present a synthetic portrait as a photograph of a real person.",
@@ -274,7 +694,7 @@ const posts: Post[] = [
       "Use this Flux prompt to make a photorealistic portrait with window daylight, a linen shirt, and a quiet editorial background.",
     category: "AI Art",
     date: "2026-10-01",
-    readingMinutes: 4,
+    readingMinutes: 6,
     featured: true,
     author: "CodeAndBuild Team",
     coverImage: "/images/ai-portrait-window-light.jpg",
@@ -313,6 +733,23 @@ const posts: Post[] = [
         ],
       },
       {
+        type: "heading",
+        level: 2,
+        id: "how-to-run",
+        text: "How to run the prompt",
+      },
+      {
+        type: "list",
+        ordered: true,
+        items: [
+          "Keep clothing simple so the face stays the subject.",
+          "Generate four frames and pick the softest shadow transition.",
+          "If the wall looks busy, add \"plain muted wall\" and regenerate.",
+          "Export a square and a 4:5 crop for social posts.",
+          "Label the image as AI-generated when you share it.",
+        ],
+      },
+      {
         type: "note",
         title: "Label the result",
         text: "Say the picture is generated. Do not present a synthetic portrait as a photograph of a real person.",
@@ -328,7 +765,7 @@ const posts: Post[] = [
       "Copy a studio Flux prompt that uses Rembrandt lighting, a black turtleneck, and an 85mm lens for a photoreal portrait.",
     category: "AI Art",
     date: "2026-10-01",
-    readingMinutes: 4,
+    readingMinutes: 6,
     featured: true,
     author: "CodeAndBuild Team",
     coverImage: "/images/ai-portrait-rembrandt.jpg",
@@ -364,6 +801,23 @@ const posts: Post[] = [
           "**Backdrop:** a dark seamless background removes room clutter.",
           "**Clothes:** a black turtleneck keeps the frame on the face.",
           "**Lens:** 85mm and shallow depth of field are the usual studio portrait pair.",
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "how-to-run",
+        text: "How to run the prompt",
+      },
+      {
+        type: "list",
+        ordered: true,
+        items: [
+          "Ask for Rembrandt lighting by name so the cheek triangle appears.",
+          "Keep the backdrop seamless and dark to protect contrast.",
+          "Reject frames where both cheeks are equally bright.",
+          "Save the seed of the winner before you change wardrobe.",
+          "Disclose that the portrait is AI-generated.",
         ],
       },
       {
@@ -440,7 +894,7 @@ const posts: Post[] = [
         type: "heading",
         level: 3,
         id: "cinematic-studio-portrait",
-        text: "1. Cinematic Studio Portrait",
+        text: "1. Cinematic studio portrait",
       },
       {
         type: "code",
@@ -448,62 +902,152 @@ const posts: Post[] = [
         filename: "prompt.txt",
         code: "Hyper-detailed 8k studio portrait of a woman with sharp elegant features, dramatic Rembrandt lighting, soft warm highlights, shot on 85mm lens, f/1.8, cinematic color grade, photorealistic, raw camera style.",
       },
+      {
+        type: "heading",
+        level: 3,
+        id: "window-daylight-portrait",
+        text: "2. Soft window daylight portrait",
+      },
+      {
+        type: "code",
+        language: "text",
+        filename: "prompt-window.txt",
+        code: "Photorealistic portrait of an adult woman in a cream linen shirt beside a large window, soft natural daylight, muted sage wall, 85mm lens, f/1.8, natural skin texture, airy editorial look, no text.",
+      },
+      {
+        type: "heading",
+        level: 3,
+        id: "neon-night-portrait",
+        text: "3. Neon night street portrait",
+      },
+      {
+        type: "code",
+        language: "text",
+        filename: "prompt-neon.txt",
+        code: "Photorealistic night street portrait of an adult woman in a charcoal coat, cool blue neon rim light, warm streetlamp key light, rainy bokeh background, 85mm lens, shallow depth of field, natural skin texture, no text.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "iteration",
+        text: "How to iterate without losing the face",
+      },
+      {
+        type: "paragraph",
+        text: "Once one face looks solid, change only one variable per run: light, wardrobe, or background. If you change everything at once, you cannot tell which line caused the win. Save the winning prompt with a short name in your notes so you can rebuild the look next week.",
+      },
+      {
+        type: "note",
+        title: "Label AI media",
+        text: "Say the image is generated when you publish. Do not present a synthetic portrait as a photograph of a real person.",
+      },
     ],
   },
   {
     slug: "mastering-hyper-realistic-ai-portraits",
     title: "Mastering Hyper-Realistic AI Portraits: Advanced Prompt Formulas & Lighting Guides",
     description:
-      "Discover professional lighting setups, camera lens specs, and advanced prompt engineering techniques to create ultra-detailed AI portraits.",
+      "Learn lighting setups, lens specs, and step-by-step prompt formulas for photoreal AI portraits you can reproduce across Flux, Leonardo, and Midjourney.",
     excerpt:
-      "Discover professional lighting setups, camera lens specs, and advanced prompt engineering techniques to create ultra-detailed AI portraits.",
+      "Learn lighting setups, lens specs, and step-by-step prompt formulas for photoreal AI portraits you can reproduce across Flux, Leonardo, and Midjourney.",
     category: "AI Art",
     date: "2026-09-27",
-    readingMinutes: 4,
+    readingMinutes: 8,
     featured: true,
     author: "CodeAndBuild Team",
     coverImage: "/images/mastering-hyper-realistic-ai-portraits.jpg",
     tags: ["AI Art", "Prompts", "Lighting", "Portraits"],
     content: [
       {
+        type: "paragraph",
+        text: "Photoreal AI portraits fail for the same reasons real studio shots fail: muddy light, busy backgrounds, and soft focus on the wrong thing. This guide breaks the craft into lighting, lens language, subject constraints, and a reusable prompt formula you can paste into Flux, Leonardo AI, or Midjourney.",
+      },
+      {
         type: "heading",
         level: 2,
         id: "photorealistic-science",
-        text: "The Science Behind Photorealistic AI Art",
+        text: "What makes a portrait look photographed",
       },
       {
         type: "paragraph",
-        text: "Creating cinematic digital portraits requires controlling key visual parameters: studio lighting, lens aperture, focal length, and skin texture details.",
+        text: "Viewers trust a face when light direction is clear, skin has micro-texture instead of plastic smoothness, and the background falls off with a believable depth of field. Name those controls in the prompt. Vague words like \"beautiful\" and \"ultra HD\" alone rarely fix anatomy or light.",
       },
       {
         type: "heading",
-        level: 3,
+        level: 2,
         id: "prompt-blueprint",
-        text: "Advanced Prompt Blueprint",
+        text: "Advanced prompt blueprint",
       },
       {
         type: "paragraph",
-        text: "When generating high-definition studio portraits, structure your prompts using this exact formula:",
+        text: "Build every portrait prompt in this order so the model locks subject first, then light, then camera:",
       },
       {
         type: "note",
-        title: "Master Formula",
-        text: "Hyper-detailed 8k studio portrait of [Subject], soft box lighting, rim light contrast, shot on Hasselblad 85mm lens, f/1.8 aperture, natural skin texture, cinematic color grading, hyper-realistic, photorealistic.",
+        title: "Master formula",
+        text: "Hyper-detailed studio portrait of [adult subject + clothing], [key light + fill or rim], shot on [lens + aperture], [background], natural skin texture, [color grade], photorealistic, no text, no watermark.",
       },
       {
         type: "heading",
-        level: 3,
+        level: 2,
+        id: "lighting-recipes",
+        text: "Three lighting recipes that hold up",
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          "**Soft window light:** large key from one side, gentle shadows, quiet editorial mood.",
+          "**Rembrandt studio:** key at 45 degrees so a triangle of light appears on the shadow cheek.",
+          "**Neon rim + warm key:** cool edge light for separation, warm lamp for a readable face at night.",
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "lens-language",
+        text: "Lens language that reads as a camera",
+      },
+      {
+        type: "paragraph",
+        text: "Portrait lenses between 85mm and 105mm with a wide aperture (f/1.4–f/2) push the background into soft bokeh. Saying \"phone selfie\" or \"wide angle\" fights that look. If hands appear in frame, keep the crop mid-chest or higher until the model handles fingers reliably.",
+      },
+      {
+        type: "heading",
+        level: 2,
         id: "generation-engines",
-        text: "Top 3 Generation Engines",
+        text: "Engines and when to use them",
       },
       {
         type: "list",
         ordered: true,
         items: [
-          "**Flux.1 (Dev/Schnell):** Exceptional facial anatomy and texture accuracy.",
-          "**Leonardo AI:** High flexibility for lighting and prompt weights.",
-          "**Midjourney v6:** Unmatched cinematic depth and artistic flair.",
+          "**Flux.1 (Dev/Schnell):** strong facial anatomy and texture; good default for photoreal stills.",
+          "**Leonardo AI:** useful when you want lighting presets and iterative remixes.",
+          "**Midjourney:** strongest when you want cinematic color and stylized atmosphere.",
         ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "workflow",
+        text: "A repeatable five-step workflow",
+      },
+      {
+        type: "list",
+        ordered: true,
+        items: [
+          "Write the subject and clothing in one sentence with no celebrity names.",
+          "Add one lighting recipe and one lens line.",
+          "Generate four variants; keep the face that holds anatomy.",
+          "Lock the seed or reference the winner and only change light or background.",
+          "Label the image as AI-generated before you publish or sell it.",
+        ],
+      },
+      {
+        type: "note",
+        title: "Ethics reminder",
+        text: "Use adult subjects you have the right to depict. Do not present synthetic faces as photos of real people, and do not create non-consensual likenesses.",
       },
     ],
   },
@@ -511,12 +1055,12 @@ const posts: Post[] = [
     slug: "essential-ai-coding-tools-guide",
     title: "Top Free AI Tools and Modern Editors to Accelerate Software Development",
     description:
-      "Discover the best free AI code editors, backend services, and deployment platforms to build modern web and mobile apps faster.",
+      "A practical stack of free AI editors, backends, and deploy platforms for shipping Next.js and React apps faster, with setup tips and pitfalls.",
     excerpt:
-      "Discover the best free AI code editors, backend services, and deployment platforms to build modern web and mobile apps faster.",
+      "A practical stack of free AI editors, backends, and deploy platforms for shipping Next.js and React apps faster, with setup tips and pitfalls.",
     category: "Development",
     date: "2026-09-27",
-    readingMinutes: 3,
+    readingMinutes: 9,
     featured: true,
     author: "CodeAndBuild Team",
     coverImage:
@@ -524,23 +1068,132 @@ const posts: Post[] = [
     tags: ["AI", "Editors", "Next.js", "Deployment"],
     content: [
       {
+        type: "paragraph",
+        text: "You do not need a paid SaaS pile to ship a modern web app. A focused free stack — an AI-assisted editor, a backend with auth and a database, and a global host — covers most solo and small-team projects. This guide walks through the tools we use on CodeAndBuild, why each one earns a place, and how to wire them without leaking secrets.",
+      },
+      {
         type: "heading",
         level: 2,
-        id: "developer-stack",
-        text: "Essential Modern Developer Stack",
+        id: "who-this-is-for",
+        text: "Who this stack is for",
       },
       {
         type: "paragraph",
-        text: "Building full-stack web and mobile applications has never been easier. Here are the top free tools used by professional developers worldwide:",
+        text: "Choose this path if you are building a Next.js or React site, a small SaaS MVP, or a content site with a contact form and an admin area. Skip it if you already have a locked-in company stack, or if you need on-prem hardware and offline guarantees from day one.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "editor",
+        text: "1. Cursor (or VS Code + Copilot) for the editor",
+      },
+      {
+        type: "paragraph",
+        text: "An AI code editor cuts the time spent on boilerplate: route handlers, form validation, Tailwind layouts, and refactoring across files. Cursor is strong at multi-file edits when you give it a clear goal and a stopping rule. VS Code with GitHub Copilot is a solid free-or-low-cost alternative if your team already lives there.",
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          "**Do:** paste the error, the file path, and the expected behavior in one prompt.",
+          "**Do:** ask for the smallest diff that fixes the bug.",
+          "**Do not:** paste API keys, production database URLs, or customer data into the chat.",
+          "**Do not:** accept a large rewrite without reading every changed file.",
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "framework",
+        text: "2. Next.js App Router for the app shell",
+      },
+      {
+        type: "paragraph",
+        text: "Next.js gives you file-based routing, server components, metadata for SEO, and API routes in one project. For a blog or product site, that means one deployable unit instead of a separate frontend and backend. Use TypeScript from the first commit so props and route params stay honest as the app grows.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "backend",
+        text: "3. Supabase or Firebase for auth and data",
+      },
+      {
+        type: "paragraph",
+        text: "Supabase pairs Postgres with auth, storage, and row-level security. Firebase is faster to start for simple document data and auth. Either way, keep service-role keys on the server only. Client code should use the public anon key with policies that deny anything you would not show a stranger.",
       },
       {
         type: "list",
         ordered: true,
         items: [
-          "**Cursor AI Editor:** AI-powered IDE that automates code generation and multi-file updates.",
-          "**Supabase & Firebase:** Serverless backend databases providing instant authentication and APIs.",
-          "**Vercel:** Lightning-fast global deployment platform optimized for Next.js applications.",
+          "Create a project and turn on email magic-link or OAuth for admin-only areas.",
+          "Write tables for the content you own (posts, media metadata), not for every click.",
+          "Add row-level policies before you ship a public form that writes to the database.",
+          "Test the anon key from an incognito window: it should fail every privileged write.",
         ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "deploy",
+        text: "4. Vercel for deploy and previews",
+      },
+      {
+        type: "paragraph",
+        text: "Vercel maps cleanly to Next.js: push a branch, get a preview URL, promote to production when checks pass. Store secrets in project environment variables. Never commit `.env.local`. Point your custom domain at the production deployment and confirm HTTPS before you apply for ads or share the URL publicly.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "supporting-tools",
+        text: "5. Supporting tools that stay free longer",
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          "**Upstash Redis:** light counters, session flags, and admin post storage without standing up a Redis server.",
+          "**FormSubmit or Resend:** contact form delivery to your inbox without building mail infrastructure.",
+          "**GitHub:** source of truth, pull requests, and a history you can roll back.",
+          "**Google Search Console:** confirm indexing after you publish guides and submit a sitemap.",
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "day-one-setup",
+        text: "A day-one setup checklist",
+      },
+      {
+        type: "list",
+        ordered: true,
+        items: [
+          "Scaffold Next.js with TypeScript and Tailwind.",
+          "Connect the repo to Vercel and confirm a successful production deploy.",
+          "Add Privacy Policy, Terms, About, and Contact pages before monetization.",
+          "Put `ads.txt` at the site root with your AdSense publisher ID when you are ready for ads.",
+          "Publish at least several original, full-length guides so the site is not a thin doorway.",
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "common-mistakes",
+        text: "Common mistakes that slow you down",
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          "Putting secrets in client components or public env vars without the `NEXT_PUBLIC_` boundary you intend.",
+          "Shipping an empty homepage with only cards and no readable article text.",
+          "Skipping a privacy policy that mentions advertising cookies when AdSense is on the page.",
+          "Letting AI rewrite the whole codebase overnight without tests or a review pass.",
+        ],
+      },
+      {
+        type: "note",
+        title: "What to do next",
+        text: "If you want coding prompts that save hours inside Cursor, read our Cursor prompt library next. If you are still learning AI from zero, start with the 30-day plan and come back to this stack when you are ready to ship.",
       },
     ],
   },
@@ -548,12 +1201,12 @@ const posts: Post[] = [
     slug: "top-trending-photorealistic-ai-portraits",
     title: "The Ultimate Guide to Photorealistic AI Portraits: Master Prompt Formulas Revealed",
     description:
-      "Explore high-definition photorealistic portraits generated with cutting-edge AI tools and discover the exact prompt techniques used by top digital creators.",
+      "A full walkthrough of photoreal AI portrait prompts: subject constraints, studio light, lens lines, copy-ready examples, and free generators to try today.",
     excerpt:
-      "Explore high-definition photorealistic portraits generated with cutting-edge AI tools and discover the exact prompt techniques used by top digital creators.",
+      "A full walkthrough of photoreal AI portrait prompts: subject constraints, studio light, lens lines, copy-ready examples, and free generators to try today.",
     category: "AI Art",
     date: "2026-09-27",
-    readingMinutes: 4,
+    readingMinutes: 8,
     featured: true,
     author: "CodeAndBuild Team",
     coverImage:
@@ -561,43 +1214,79 @@ const posts: Post[] = [
     tags: ["AI Art", "Prompts", "Flux", "Portraits"],
     content: [
       {
+        type: "paragraph",
+        text: "Photoreal portraits are one of the highest-engagement AI image niches because the bar is visual and immediate. This guide shows a complete prompt setup you can reuse, then gives copy-ready examples and a short list of free generators.",
+      },
+      {
         type: "heading",
         level: 2,
         id: "rise",
-        text: "The Rise of Photorealistic Digital Art",
+        text: "Why photoreal portraits spread so fast",
       },
       {
         type: "paragraph",
-        text: "Hyper-realistic portraiture generated by artificial intelligence is currently driving massive visual engagement across global digital platforms. Modern AI tools can now capture ultra-detailed textures, realistic eyes, natural lighting, and cinematic depths.",
+        text: "Feeds reward faces that look lit by a real camera. When eyes catch a specular highlight, skin shows pores instead of plastic blur, and the background falls off cleanly, people stop scrolling. That outcome comes from structured prompts, not longer adjective lists.",
       },
       {
         type: "heading",
-        level: 3,
+        level: 2,
         id: "prompt-setup",
-        text: "Master Prompt Setup for Photorealism",
+        text: "Master prompt setup for photorealism",
       },
       {
         type: "paragraph",
-        text: "To create studio-grade realistic human portraits, creators combine detailed descriptions of studio light, specific camera lenses, and natural skin textures:",
+        text: "Write four lines every time: who the adult subject is and what they wear, where the key light sits, which lens and aperture you want, and what must stay out of the frame (text, logos, extra people).",
       },
       {
-        type: "note",
-        title: "Example Prompt",
-        text: "Ultra-realistic 8k cinematic portrait of a beautiful young woman, delicate facial features, glossy natural lighting, shot on 85mm portrait lens, smooth background blur, hyper-detailed skin texture, elegant studio style.",
+        type: "code",
+        language: "text",
+        filename: "portrait-base.txt",
+        code: "Photorealistic studio portrait of an adult woman in her late twenties, fully clothed in a cream linen shirt, seated beside a large window. Soft natural daylight key light from camera left, gentle shadow on the right cheek, muted sage wall background. Shot on 85mm lens, f/1.8, shallow depth of field, natural skin texture, editorial color grade. No text, no watermark, no extra people.",
       },
       {
         type: "heading",
-        level: 3,
+        level: 2,
+        id: "variations",
+        text: "Three variations that still look real",
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          "**Night street:** warm streetlamp key + cool neon rim + rainy asphalt bokeh.",
+          "**Rembrandt studio:** 45-degree key, dark seamless backdrop, black turtleneck.",
+          "**Golden hour outdoor:** low sun as rim, soft fill from the sky, shallow garden background.",
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
         id: "generators",
-        text: "Best Free Image Generators",
+        text: "Free and freemium generators to try",
       },
       {
         type: "list",
         ordered: true,
         items: [
-          "**Flux.1 (Dev/Schnell)** – Offers cinema-grade skin detail and lighting fidelity.",
-          "**Leonardo AI** – Perfect for styled portrait renders with flexible lens controls.",
-          "**SeaArt AI** – Great mobile-friendly creation tool with high visual clarity.",
+          "**Flux.1 (Dev/Schnell)** — strong skin detail and lighting fidelity for stills.",
+          "**Leonardo AI** — flexible lighting controls and remix workflows.",
+          "**SeaArt AI** — approachable for quick mobile tests before a desktop pass.",
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "quality-check",
+        text: "Quality check before you post",
+      },
+      {
+        type: "list",
+        ordered: true,
+        items: [
+          "Zoom the eyes and hands; regenerate if anatomy breaks.",
+          "Confirm clothing is complete and appropriate for your audience.",
+          "Remove burned-in text or logos in an editor if the model added them.",
+          "Caption the image as AI-generated when you publish.",
         ],
       },
     ],
@@ -606,12 +1295,12 @@ const posts: Post[] = [
     slug: "top-trending-photorealistic-ai-portraits-2026",
     title: "Top Trending Photorealistic AI Portraits in 2026: Master Prompt Formulas Revealed",
     description:
-      "Explore high-definition photorealistic portraits generated with cutting-edge AI tools and discover the prompt techniques used by digital creators.",
+      "2026 photoreal portrait trends explained: cleaner light recipes, fewer adjectives, and copy-ready prompts for Flux and similar tools.",
     excerpt:
-      "Explore high-definition photorealistic portraits generated with cutting-edge AI tools and discover the prompt techniques used by digital creators.",
+      "2026 photoreal portrait trends explained: cleaner light recipes, fewer adjectives, and copy-ready prompts for Flux and similar tools.",
     category: "AI Art",
     date: "2026-09-25",
-    readingMinutes: 4,
+    readingMinutes: 8,
     featured: true,
     author: "CodeAndBuild Team",
     coverImage:
@@ -619,33 +1308,54 @@ const posts: Post[] = [
     tags: ["AI Art", "Prompts", "Flux", "Portraits"],
     content: [
       {
+        type: "paragraph",
+        text: "In 2026, the portraits that travel farthest are not the ones with the longest prompt. They are the ones with a clear light story, a single adult subject, and camera language that sounds like a photographer wrote it. This page focuses on that trend and gives you prompts you can paste today.",
+      },
+      {
         type: "heading",
         level: 2,
         id: "rise",
-        text: "The rise of photorealistic digital art in 2026",
+        text: "What changed in 2026 photoreal trends",
       },
       {
         type: "paragraph",
-        text: "Hyper-realistic portraiture generated by artificial intelligence is currently driving huge visual engagement across global digital platforms. Modern AI tools can now capture ultra-detailed textures, realistic eyes, natural lighting, and cinematic depth.",
+        text: "Creators moved away from keyword stuffing toward short briefs: subject, light, lens, background, negatives. Models reward that structure with fewer melted hands and less plastic skin. Platforms also expect clearer AI labeling, so build the disclosure into your publish checklist.",
       },
       {
         type: "heading",
-        level: 3,
+        level: 2,
         id: "prompt-setup",
-        text: "Master prompt setup for photorealism",
+        text: "A 2026-ready prompt setup",
       },
       {
         type: "paragraph",
-        text: "To create studio-grade realistic human portraits, creators combine detailed descriptions of studio light, specific camera lenses, and natural skin textures.",
+        text: "Keep the prompt under roughly 80 words when you can. Put the clothing and age range early. Put the light second. Put the lens third. End with what you refuse: text, logos, extra people, celebrity names.",
       },
       {
-        type: "note",
-        title: "Example prompt",
-        text: "Ultra-realistic 8k cinematic portrait of a beautiful young woman, delicate facial features, glossy natural lighting, shot on 85mm portrait lens, smooth background blur, hyper-detailed skin texture, elegant studio style.",
+        type: "code",
+        language: "text",
+        filename: "portrait-2026.txt",
+        code: "Photoreal portrait of an adult man in his thirties wearing a navy overshirt, standing indoors near a tall window. Soft daylight key from the left, gentle fill from a white wall, shallow background of shelves in soft focus. 85mm lens, f/2, natural skin texture, muted color grade. No text, no watermark, no celebrity likeness.",
       },
       {
         type: "heading",
-        level: 3,
+        level: 2,
+        id: "mistakes",
+        text: "Mistakes that still kill realism",
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          "Stacking twenty style words without naming a light source.",
+          "Asking for group shots before you can hold a single face.",
+          "Using celebrity names or real private photos without permission.",
+          "Publishing without zooming hands, ears, and teeth for artifacts.",
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
         id: "generators",
         text: "Best free image generators",
       },
@@ -2100,10 +2810,22 @@ export function getPost(slug: string) {
   return posts.find((post) => post.slug === slug);
 }
 
-export function getRelatedPosts(slug: string, count = 2) {
-  return getAllPosts()
-    .filter((post) => post.slug !== slug)
-    .slice(0, count);
+export function getRelatedPosts(slug: string, count = 3) {
+  const current = getPost(slug);
+  const others = getAllPosts().filter((post) => post.slug !== slug);
+  if (!current) return others.slice(0, count);
+  const tags = new Set(current.tags);
+  return others
+    .map((post, index) => ({
+      post,
+      index,
+      score:
+        (post.category === current.category ? 3 : 0) +
+        post.tags.filter((tag) => tags.has(tag)).length,
+    }))
+    .sort((a, b) => b.score - a.score || a.index - b.index)
+    .slice(0, count)
+    .map((entry) => entry.post);
 }
 
 export function getHeadings(blocks: PostBlock[]): TocItem[] {

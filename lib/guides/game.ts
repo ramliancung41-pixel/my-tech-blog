@@ -1,0 +1,478 @@
+import type { Post } from "../posts";
+
+export const gameGuides: Post[] = [
+  {
+    slug: "blender-to-unity-export-scale",
+    title: "Export a Blender Scene to Unity Without Broken Scale",
+    description:
+      "Set Blender units, apply scale, and export FBX so a 2 meter doorway stays a 2 meter doorway in Unity.",
+    excerpt:
+      "The unit, scale, and FBX settings that keep a Blender scene the right size in Unity.",
+    category: "Game Design",
+    date: "2026-10-11",
+    readingMinutes: 8,
+    featured: true,
+    author: "CodeAndBuild Team",
+    coverImage: "/images/blender-unity-export.jpg",
+    tags: ["Blender", "Unity", "FBX", "3D"],
+    content: [
+      {
+        type: "paragraph",
+        text: "A doorway that was two meters in Blender and twenty centimeters in Unity is not a Unity bug. It is a unit and scale problem you exported on purpose without noticing. Blender's default cube is two meters on a side if your scene units are metric, and Unity treats one unit as one meter. The export step can rescale, rotate, and bake those choices into the file. If you fix the size by dragging the transform in Unity, the next export overwrites the fix.",
+      },
+      {
+        type: "paragraph",
+        text: "Do the correction in Blender, apply it, and export with a written preset. The goal is boring: a wall that is 4 meters long in Blender is 4 units long in Unity, standing up, with the pivot where the gameplay code expects it. Lights and cameras stay behind unless you have a reason. Materials will not match exactly. Scale should.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "units",
+        text: "Set units before you model the second wall",
+      },
+      {
+        type: "paragraph",
+        text: "In Scene Properties, set Unit System to Metric and Unit Scale to 1. Model to real sizes. A character that should be 1.8 meters tall is 1.8 meters in the viewport, not 1.8 centimeters that you plan to scale later. Later never comes. If you already modeled at the wrong size, scale the empty that parents the set, then apply that scale. Do not leave a scale of 100 on the object and hope the exporter agrees with you.",
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          "Apply location, rotation, and scale on the mesh with Ctrl+A before export.",
+          "Put the object's origin where Unity should pivot: the floor center for a prop, the hinge for a door.",
+          "Freeze a test cube that is exactly 1 meter and export it with every batch. If the cube is wrong, the building is wrong.",
+          "Name objects in a way Unity can live with. Spaces and duplicate names become ugly prefab names.",
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "fbx",
+        text: "An FBX preset you can repeat",
+      },
+      {
+        type: "paragraph",
+        text: "FBX is the path most Unity projects still use for environment meshes. In the export dialog, set Forward to -Z Forward and Up to Y Up so the mesh stands up in Unity's coordinate system. Apply Scalings as FBX All. Selected Objects only, so a hidden camera does not ride along. Mesh smoothing should be faces or normals you already set, not a surprise.",
+      },
+      {
+        type: "code",
+        language: "text",
+        filename: "export-preset.txt",
+        code: "Format: FBX\nInclude: Selected Objects\nTransform: -Z Forward, Y Up\nApply Scalings: FBX All\nApply Unit: on\nGeometry: apply modifiers, tangent space on\nArmature: only if this object is a character\n",
+      },
+      {
+        type: "paragraph",
+        text: "glTF is a reasonable alternative when you want materials to travel and you are not using a complex armature from an older pipeline. Pick one format per project. Mixing FBX for the level and glTF for props is fine. Mixing two scale conventions is not. Write the choice in the README next to the preset.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "unity",
+        text: "What to check on the Unity importer",
+      },
+      {
+        type: "paragraph",
+        text: "Select the imported model. Scale Factor should be 1 if you exported in meters. Convert Units can double-convert a file you already converted. If the test cube is 100 times too big, you are converting twice. If it is on its side, the forward axis was wrong and you should re-export, not rotate the prefab and call it done. Rotation on the prefab hides the next artist's export.",
+      },
+      {
+        type: "steps",
+        items: [
+          {
+            title: "Drop the test cube in an empty scene",
+            text: "Compare it to a Unity cube, which is 1 meter. They should match. This takes ten seconds and saves a day.",
+          },
+          {
+            title: "Drop the doorway",
+            text: "A default character controller is about 2 meters tall. The character should walk through without a scale hack on either object.",
+          },
+          {
+            title: "Check the pivot",
+            text: "Rotate the door in play mode. If it orbits the room, the origin is still at the world center. Fix it in Blender.",
+          },
+          {
+            title: "Save the importer settings",
+            text: "Use a preset on the model importer so the next FBX does not reset Scale Factor.",
+          },
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "colliders",
+        text: "Colliders are not the mesh",
+      },
+      {
+        type: "paragraph",
+        text: "A beautiful wall with a mesh collider made of every bevel is how a WebGL build stutters. Export a simple collision mesh, or block the doorway with box colliders in Unity. Name the collision object with a prefix such as UCX_ so a person can find it. Do not parent gameplay logic to a mesh you will re-export every afternoon. Parent the mesh under an empty that owns the scripts.",
+      },
+      {
+        type: "paragraph",
+        text: "Normals and smoothing come next, after scale is boring. If the silhouette and the size are right, a smoothing group is a small fix. If the size is wrong, no material will save the screenshot. Keep the one-meter cube in the file. It is the cheapest test in the pipeline.",
+      },
+      {
+        type: "paragraph",
+        text: "Write the preset into the project the day it works, including a screenshot of the test cube next to Unity's default cube. The next person who exports, including you in three weeks, will otherwise tick Apply Scalings the other way and ship a level you can only enter by jumping. If a marketplace asset arrives in a different unit, do not silently scale your whole scene to match it. Normalize that asset on import and leave the project at one unit per meter.",
+      },
+      {
+        type: "note",
+        title: "Pipeline note",
+        text: "These are export settings, not a Blender add-on. Measure the test cube in Unity after every preset change.",
+      },
+    ],
+  },
+  {
+    slug: "bake-lighting-unity-webgl",
+    title: "Bake Lighting in Unity for a WebGL Scene",
+    description:
+      "Mark static geometry, bake a lightmap, and keep realtime lights for the few objects that move.",
+    excerpt:
+      "A lighting bake workflow for Unity WebGL so a scene looks finished without a realtime lighting budget.",
+    category: "Game Design",
+    date: "2026-10-11",
+    readingMinutes: 8,
+    featured: true,
+    author: "CodeAndBuild Team",
+    coverImage: "/images/unity-light-bake.jpg",
+    tags: ["Unity", "Lighting", "WebGL", "Performance"],
+    content: [
+      {
+        type: "paragraph",
+        text: "WebGL does not have the light budget of a desktop game. A corridor with four realtime lights, soft shadows, and a normal-mapped floor will miss frames on a laptop. Most of that corridor never moves. Bake it. The lightmap stores the color the static surfaces already received, and the player's machine only has to sample a texture. Save realtime light for the character, a flickering practical, or a door that swings through a beam.",
+      },
+      {
+        type: "paragraph",
+        text: "Baking is a trade. You give up the ability to move a sunshaft at runtime, and you gain a scene that looks directed. For a portfolio level, a product viz, or a small game that ships in the browser, that trade is usually the right one. This is the order that avoids rebaking the whole afternoon: blockout, static flags, one bake, then art.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "static",
+        text: "Decide what is static",
+      },
+      {
+        type: "paragraph",
+        text: "A static wall contributes to the lightmap and can occlude. A moving crate should not be static, or the shadow of its old position will be painted on the floor forever. In the inspector, enable the static flags you mean. Contribute GI for meshes that should receive baked light. Skip the flag on characters, pickups, and doors.",
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          "Walls, floors, and trims: static, baked.",
+          "The player and enemies: dynamic, lit by a cheap realtime fill or by light probes.",
+          "A swinging lamp: mixed, if you truly need the lamp to move. Otherwise animate the emissive and keep the bake.",
+          "Glass: often excluded from the bake and faked with a transparent material.",
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "lights",
+        text: "Set the lights before you generate",
+      },
+      {
+        type: "paragraph",
+        text: "Use one directional light as the sun and set its mode to Baked if nothing needs a realtime shadow from it. Add area or spot lights for the pools you actually want, and keep them baked. Intensity in Unity is easy to overdrive. Look at the game view, not only the scene view. A bake that looks bright in the editor and white on WebGL is usually an intensity and color-space surprise. Work in linear color space for a modern built-in or URP project, and do not switch color space after the bake.",
+      },
+      {
+        type: "code",
+        language: "text",
+        filename: "bake-checklist.txt",
+        code: "Lighting window\n- Baked Global Illumination: on\n- Lightmapper: Progressive GPU if the machine has it\n- Direct samples and indirect samples: start modest, raise only where you see noise\n- Lightmap resolution: 10 to 20 texels per unit for a small corridor, lower for a huge floor\n- Albedo boost and indirect intensity: leave near the defaults until a bounce is clearly too dark\n",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "generate",
+        text: "Generate, then read the lightmap",
+      },
+      {
+        type: "paragraph",
+        text: "Click Generate Lighting and wait. Open the lightmap preview and look for black texels on a wall that should be lit, overlapping UV charts, and a giant texel wasted on a tiny trim. Overlapping UVs look like spilled light. Generate lightmap UVs on import for meshes that do not already have a second UV channel, and give the charts a margin so WebGL's compression does not bleed a shadow across a corner.",
+      },
+      {
+        type: "steps",
+        items: [
+          {
+            title: "Bake the blockout",
+            text: "Gray materials, real sizes, one sun. If the composition is ugly in gray, props will not save it.",
+          },
+          {
+            title: "Mark the final static set",
+            text: "Unmark anything that moves. Rebake. A door left static is the classic \"shadow of a door I opened.\"",
+          },
+          {
+            title: "Place light probes",
+            text: "Dynamic objects sample probes. A character walking through a baked corridor without probes turns black or flat.",
+          },
+          {
+            title: "Build WebGL and look again",
+            text: "Compression and color can shift. Judge the build, not only the editor.",
+          },
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "budget",
+        text: "Keep the bake small enough to ship",
+      },
+      {
+        type: "paragraph",
+        text: "Lightmaps are textures. A 4K map on a one-room scene is a download, not a quality setting. Drop resolution on large flat floors and spend texels on the hero corner the camera sees. Group static meshes that share a life cycle so you are not rebaking a city because a picture frame moved. Save the Lighting settings asset with the scene so two developers do not generate different maps.",
+      },
+      {
+        type: "paragraph",
+        text: "If you need a light to turn off at runtime, that light is not fully baked. Use a mixed light sparingly, or swap an emissive material. WebGL punishes you for a scene full of mixed lights with realtime shadows. One baked look plus a few probes is the scene people can actually load.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "probes",
+        text: "Probes are part of the bake",
+      },
+      {
+        type: "paragraph",
+        text: "A character walking from a sunlit door into a baked interior will pop from bright to black if the probes are missing or too far apart. Place a probe in each lighting zone: the doorway, the middle of the corridor, and the dark end. Generate lighting again after you move them. Reflection probes matter when you have metal or a wet floor. One reflection probe for a small room is enough for WebGL. A grid of them is a download. In the frame debugger, if the character ignores the bake entirely, the mesh is not sampling probes and the shader is only using realtime lights you already turned off. Fix the shader or the light probe setting before you raise lightmap resolution. Resolution will not light a dynamic object.",
+      },
+      {
+        type: "note",
+        title: "Version",
+        text: "Menu names shift slightly between the Built-in pipeline and URP, and between Unity versions. The decision is the same: static surfaces get baked light, moving objects get probes.",
+      },
+    ],
+  },
+  {
+    slug: "low-poly-character-blender-unity",
+    title: "Build a Low-Poly Character from Blender into Unity",
+    description:
+      "Model a faceted character with a small material count, rig a simple armature, and export it for Unity.",
+    excerpt:
+      "A low-poly character pipeline: shape, one material, a simple rig, and an FBX Unity can animate.",
+    category: "Game Design",
+    date: "2026-10-11",
+    readingMinutes: 8,
+    featured: true,
+    author: "CodeAndBuild Team",
+    coverImage: "/images/blender-lowpoly-character.jpg",
+    tags: ["Blender", "Unity", "Characters", "Low Poly"],
+    content: [
+      {
+        type: "paragraph",
+        text: "A low-poly character is a design, not a half-finished high-poly model. The facets are the look. You choose a triangle budget, a palette, and a silhouette that reads at the size the camera will actually use. Then you stop. Extra bevels, a second material for the eyes, and a rig with a bone for every finger are how a one-week character becomes a month, and how a WebGL scene gains a draw call it did not need.",
+      },
+      {
+        type: "paragraph",
+        text: "This pipeline is for an adult humanoid you can drop into a game: a traveler, a shopkeeper, a player pawn. Keep the clothes on. Keep the face stylized. The point is a mesh that animates and a file Unity imports without a scale surprise. The same export rules as a static prop still apply. A character that is 18 meters tall is an applied-scale problem.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "silhouette",
+        text: "Start with the silhouette",
+      },
+      {
+        type: "paragraph",
+        text: "Block the body with cubes and cylinders in front of a reference, then look at it as a black shape. If you cannot tell the pose from the black shape, the camera in game will not either. Shoulders, hair or hat, and the coat hem do more work than facial features. A low-poly face is a few planes. Eyes can be a darker facet, not a separate transparent sphere.",
+      },
+      {
+        type: "table",
+        headers: ["Budget", "Use", "Stop when"],
+        rows: [
+          ["Under 3,000 triangles", "Background crowds, far NPCs", "The silhouette breaks"],
+          ["3,000 to 8,000", "A player character in a small game", "You are modeling pores"],
+          ["One material", "WebGL and simple lighting", "You need a second shader for the eyes"],
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "color",
+        text: "Paint with vertices or one atlas",
+      },
+      {
+        type: "paragraph",
+        text: "Vertex colors are the fastest low-poly look: flat facets, no texture resolution to manage, and a shader in Unity that reads color from the mesh. A small atlas is better when you need a repeated pattern or a face that has to hold up in a close-up. Do not do both by accident. Pick vertex color for a cast of background people, or one 512 atlas for the hero.",
+      },
+      {
+        type: "paragraph",
+        text: "Keep the palette to a handful of colors so a crowd still looks related. The coat is one color. The skin is one color. A trim color is allowed if it survives at gameplay size. If you cannot see the trim when the character is 200 pixels tall, delete it.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "rig",
+        text: "Rig less than you think",
+      },
+      {
+        type: "paragraph",
+        text: "A humanoid that Unity's Mecanim can retarget needs a spine, a head, two arms, and two legs. Fingers can be a mitten bone. Facial bones can wait until a cutscene requires them. Weight the mesh automatically, then fix the shoulders and the hips by painting. A knee that collapses is a weight problem, and you will see it in the first walk cycle, not in the bind pose.",
+      },
+      {
+        type: "code",
+        language: "text",
+        filename: "character-export.txt",
+        code: "Apply scale and rotation on the mesh and the armature.\nRest pose standing, facing -Y in Blender so -Z Forward / Y Up stands up in Unity.\nExport FBX with Armature, only the deform bones.\nAdd Leaf Bones: off, unless you know you need them.\nUnity Rig: Humanoid, then configure the avatar and check the muscles.\n",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "unity-character",
+        text: "Import and play one clip",
+      },
+      {
+        type: "steps",
+        items: [
+          {
+            title: "Set the rig to Humanoid",
+            text: "Configure the avatar. If a bone is unmapped, fix the name or the hierarchy in Blender rather than hand-mapping a new surprise every export.",
+          },
+          {
+            title: "Drop an idle or a walk",
+            text: "A retargeted walk from a simple animation is enough to judge weights. If the coat explodes, the armature scale was not applied.",
+          },
+          {
+            title: "Use one material",
+            text: "A vertex-color shader or a single atlas. Two materials on a crowd character doubles the cost for a detail nobody sees.",
+          },
+          {
+            title: "Check the height against a 1 meter cube",
+            text: "The character should be about 1.8 cubes tall. Scale in the importer if you must, then stop scaling in the scene.",
+          },
+        ],
+      },
+      {
+        type: "paragraph",
+        text: "Animate in place and move the character with code or a root motion choice you made on purpose. Mixing root motion on some clips and not others is how the pawn slides. Name clips idle, walk, and turn. Future you, wiring the animator, will not enjoy \"Armature|Action.004\".",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "lod",
+        text: "One mesh is enough until the game is fun",
+      },
+      {
+        type: "paragraph",
+        text: "A low-poly hero does not need three levels of detail on day one. The whole point of the budget is that the gameplay mesh is already cheap. Add a simpler mesh later if you actually have a crowd and a profiler capture that says skinning is the cost. Until then, one mesh, one material, and a walk cycle that does not collapse the knees will teach you more than a LOD group. If the coat clips the legs, fix the weights. If the hat detaches, it is not skinned to the head bone. Those two bugs are the review. Export again only after the walk looks right in Blender, because Unity will faithfully play a broken clip.",
+      },
+      {
+        type: "note",
+        title: "Style",
+        text: "Keep the character clothed and adult, and keep the facet count low enough that the style still reads as a choice. Measure height against a 1 meter cube after import.",
+      },
+    ],
+  },
+  {
+    slug: "unity-scriptable-objects-game-data",
+    title: "Store Game Data in Unity ScriptableObjects",
+    description:
+      "Replace scattered prefab numbers with ScriptableObject items, weapons, and encounters a designer can edit.",
+    excerpt:
+      "How ScriptableObjects hold item and weapon data in Unity so designers edit assets, not scene copies.",
+    category: "Game Design",
+    date: "2026-10-11",
+    readingMinutes: 8,
+    featured: true,
+    author: "CodeAndBuild Team",
+    coverImage: "/images/unity-scriptable-objects.jpg",
+    tags: ["Unity", "C#", "ScriptableObject", "Game Data"],
+    content: [
+      {
+        type: "paragraph",
+        text: "A sword's damage does not belong on a prefab instance in a scene. The next time someone duplicates the pickup, the damage drifts, and a balance change means opening twenty scenes. A ScriptableObject is an asset that holds that data once. Pickups, shops, and spawners point at the asset. You edit the sword in one place, and every sword in the game reads the new number.",
+      },
+      {
+        type: "paragraph",
+        text: "ScriptableObjects are data, not a save file. They live in the project and ship with the build. They are a poor place for the player's current hit points, because those change per session and you do not want a play test to overwrite the designer's default. Put design values in the asset. Put runtime values in a plain class that copies what it needs when the scene starts.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "asset",
+        text: "Define an item as an asset",
+      },
+      {
+        type: "paragraph",
+        text: "Create a class that extends ScriptableObject. Add a Create Asset menu entry so a designer can make one from the project window. Use a stable id string for saves and analytics. Display names can change. Ids should not, once a save file might contain them.",
+      },
+      {
+        type: "code",
+        language: "csharp",
+        filename: "ItemDefinition.cs",
+        code: "using UnityEngine;\n\n[CreateAssetMenu(menuName = \"Game/Item\")]\npublic class ItemDefinition : ScriptableObject\n{\n    public string id;\n    public string displayName;\n    public int cost;\n    public Sprite icon;\n\n    private void OnValidate()\n    {\n        if (string.IsNullOrWhiteSpace(id))\n        {\n            id = name.ToLowerInvariant().Replace(\" \", \"-\");\n        }\n    }\n}\n",
+      },
+      {
+        type: "paragraph",
+        text: "OnValidate is a nudge, not a database. If you rename the asset, decide whether the id follows. For anything already shipped, keep the id and change the display name. A shop that keys off the asset's file name will break when an artist tidies a folder.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "reference",
+        text: "Point gameplay at the asset",
+      },
+      {
+        type: "paragraph",
+        text: "A pickup in the scene holds a reference to the ItemDefinition and a count. It does not copy cost into a serialized int on the prefab. When the UI draws a price, it reads definition.cost. When the inventory adds the item, it stores the id and the count, and looks the definition up from a catalog.",
+      },
+      {
+        type: "code",
+        language: "csharp",
+        filename: "Pickup.cs",
+        code: "using UnityEngine;\n\npublic class Pickup : MonoBehaviour\n{\n    public ItemDefinition item;\n    public int count = 1;\n\n    public void Collect(Inventory inventory)\n    {\n        if (item == null || count < 1) return;\n        inventory.Add(item.id, count);\n    }\n}\n",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "catalog",
+        text: "Keep a catalog for lookups",
+      },
+      {
+        type: "paragraph",
+        text: "Scenes should not be the only place an item exists. A catalog ScriptableObject lists every item. Save games store ids. When you load, you resolve ids through the catalog. If an id is missing, drop that stack and log it. Do not crash a save because a seasonal item was removed. Tell the designer.",
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          "One catalog asset, assigned in a bootstrap scene or a Resources folder you meant to use.",
+          "Ids are unique. OnValidate can warn on duplicates if you scan the list.",
+          "Icons and prefabs live on the definition so the shop and the world spawn the same art.",
+          "Runtime modifiers, such as a buff, wrap the definition. They do not write back into the asset during play mode.",
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "playmode",
+        text: "Play mode edits stick, and that is dangerous",
+      },
+      {
+        type: "paragraph",
+        text: "Unlike a MonoBehaviour on a scene object, changes to a ScriptableObject during play mode are edits to the asset. They survive exiting play mode. A debug button that does item.cost = 1 will ship a shop where everything costs 1 if you save the project afterward. If you need to mutate, copy the values into a runtime object. Treat the asset as read-only at runtime.",
+      },
+      {
+        type: "paragraph",
+        text: "Designers can then duplicate an item, change the cost, and drop it on a pickup without opening code. Programmers review the class, not every number. That split is the reason to use the feature. A ScriptableObject that only a programmer can edit, full of hidden logic, is a MonoBehaviour with extra steps.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "lookup",
+        text: "Resolve ids when the save loads",
+      },
+      {
+        type: "paragraph",
+        text: "Build a dictionary from the catalog once at startup, keyed by id. Loading a save should be a loop over stacks that calls the dictionary and skips ids you no longer ship. Do not search the asset list with a linear scan on every inventory draw. The shop, the pickup, and the save must agree on the same dictionary, or you will show a price for an item the inventory cannot find. When a designer duplicates an item, OnValidate should complain about a repeated id before that asset is placed in a scene. A duplicate id is two different swords that overwrite each other in the dictionary, and the bug appears as the wrong icon, not as an exception. Log the id. Do not log the player's whole inventory on every frame.",
+      },
+      {
+        type: "paragraph",
+        text: "Prefabs still exist. The pickup prefab is the collision, the mesh, and the reference to the item asset. The numbers a designer balances live on the asset. If a programmer is typing cost into the prefab because it was faster this morning, move the field and delete the copy. Two sources for the same number is the bug this pattern is meant to end. Review the class in code review, and review the assets as content. They change for different reasons and they should not be stuck in the same diff unless the id scheme itself changed.",
+      },
+      {
+        type: "note",
+        title: "Data versus save",
+        text: "Keep design values on the ScriptableObject. Keep the player's inventory in a save file of ids and counts. Do not write gameplay progress back onto the asset.",
+      },
+    ],
+  },
+];

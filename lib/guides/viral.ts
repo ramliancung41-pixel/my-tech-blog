@@ -1,0 +1,852 @@
+import type { Post } from "../posts";
+
+export const viralGuides: Post[] = [
+  {
+    slug: "chatgpt-that-sounds-like-a-real-human",
+    title: "How to Make ChatGPT Sound Like a Real Human (Without the Robot Tone)",
+    description:
+      "Practical prompt habits that stop ChatGPT from sounding like a brochure: voice rules, rewrite loops, and copy-paste templates for emails, posts, and scripts.",
+    excerpt:
+      "The small prompt habits that make ChatGPT write like a person you know, not a press release.",
+    category: "AI Coding",
+    date: "2026-11-27",
+    readingMinutes: 9,
+    featured: true,
+    author: "CodeAndBuild Team",
+    coverImage: "/images/chatgpt-effectively-2026.jpg",
+    coverAlt:
+      "Laptop on a wooden desk at dusk showing connected conversation nodes, with coffee, a notebook, and city lights outside",
+    tags: ["ChatGPT", "Prompts", "Writing", "Creators"],
+    content: [
+      {
+        type: "paragraph",
+        text: "You can spot AI writing in about three lines. It loves tidy lists, soft adjectives, and sentences that never risk a real opinion. That voice is fine for a draft. It is terrible for anything a person is supposed to feel: a blog post, a cold email, a Shorts script, a product update. The good news is ChatGPT is not stuck sounding like that. You just have to stop asking it to \"write professionally\" and start giving it a person to imitate.",
+      },
+      {
+        type: "paragraph",
+        text: "This is the method I use when I want the output to pass as something I would actually send. No magic model. Just clearer instructions and one rewrite pass.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "why-it-sounds-fake",
+        text: "Why ChatGPT defaults to brochure mode",
+      },
+      {
+        type: "paragraph",
+        text: "Most people type a topic and hit enter. ChatGPT fills the gap with the safest average of everything it has seen: balanced takes, padded intros, and words like \"delve\", \"landscape\", and \"seamless\". It is not broken. It is doing what you asked when you asked for nothing specific.",
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          "Vague goals: \"write a blog about AI\" invites a generic essay.",
+          "No audience: without a reader in mind, it writes for nobody.",
+          "No voice: \"professional\" usually means stiff and empty.",
+          "One-shot prompts: the first draft is almost never the human one.",
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "voice-card",
+        text: "Give it a voice card before you ask for words",
+      },
+      {
+        type: "paragraph",
+        text: "Before the real request, paste a short voice card. Keep it under eight lines. This is the single change that does the most work.",
+      },
+      {
+        type: "code",
+        language: "text",
+        filename: "voice-card.txt",
+        code: "Write like a real person talking to a friend who builds stuff for a living.\n- Short sentences. Contractions are fine.\n- One clear opinion per section. No hedging with \"it depends\" unless I ask.\n- No buzzwords: delve, leverage, landscape, robust, seamless, unlock, game-changer.\n- No fake excitement. No \"Excited to share\".\n- Prefer concrete examples over abstract claims.\n- If you do not know something, say so instead of padding.\n",
+      },
+      {
+        type: "note",
+        title: "Save it once",
+        text: "Drop the same voice card into a Custom GPT, a project instruction, or the top of a Cursor rule. You should not retype this every chat.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "brief",
+        text: "Write a tiny brief, not a topic",
+      },
+      {
+        type: "paragraph",
+        text: "A topic is \"ChatGPT tips\". A brief is who it is for, what they need to do next, and what success looks like. ChatGPT behaves better when the job is small and checkable.",
+      },
+      {
+        type: "table",
+        headers: ["Weak prompt", "Better brief"],
+        rows: [
+          [
+            "Write an email about our update",
+            "Write a 120-word email to existing users. Lead with what changed. One CTA to try the new export. Calm tone, no hype.",
+          ],
+          [
+            "Make a LinkedIn post about AI",
+            "LinkedIn post under 180 words. First line is a specific mistake I made last week. End with one question. No hashtag spam.",
+          ],
+          [
+            "Script for a Short",
+            "45-second voiceover, about 100 words. Hook in the first 8 words. One tip. No intro about how AI is changing the world.",
+          ],
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "rewrite",
+        text: "The rewrite loop that kills the robot tone",
+      },
+      {
+        type: "paragraph",
+        text: "First drafts from ChatGPT are usually 70% useful and 30% plastic. Do not start over. Ask it to rewrite against a punch list.",
+      },
+      {
+        type: "code",
+        language: "text",
+        filename: "rewrite-pass.txt",
+        code: "Rewrite the draft above.\n1. Cut the first paragraph if it only restates the title.\n2. Replace every abstract claim with a concrete example.\n3. Break any sentence longer than 25 words.\n4. Remove words from this ban list: delve, leverage, landscape, robust, seamless, unlock, crucial, elevate.\n5. Keep my facts. Do not invent stats.\n6. Read it out loud in your head. If a line sounds like a brochure, rewrite that line only.\n",
+      },
+      {
+        type: "paragraph",
+        text: "Two passes are enough. After that you are polishing taste, which is your job, not the model's.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "templates",
+        text: "Three copy-paste templates that already sound human",
+      },
+      {
+        type: "heading",
+        level: 3,
+        id: "email",
+        text: "Cold-ish email",
+      },
+      {
+        type: "code",
+        language: "text",
+        filename: "human-email.txt",
+        code: "Using my voice card, write a short email.\nRecipient: [role] at [company].\nGoal: [one ask].\nContext I already know: [2 bullets].\nConstraints: under 110 words, no \"I hope this finds you well\", one question at the end.\n",
+      },
+      {
+        type: "heading",
+        level: 3,
+        id: "blog",
+        text: "Blog section",
+      },
+      {
+        type: "code",
+        language: "text",
+        filename: "human-blog-section.txt",
+        code: "Using my voice card, write one section for a blog post.\nSection job: [what the reader should learn].\nAudience: [who].\nMust include: [one example from real work].\nMust avoid: summary intros, numbered \"benefits\" lists unless I ask, ending with \"In conclusion\".\nLength: 180-220 words.\n",
+      },
+      {
+        type: "heading",
+        level: 3,
+        id: "script",
+        text: "Short video script",
+      },
+      {
+        type: "code",
+        language: "text",
+        filename: "human-shorts-script.txt",
+        code: "Using my voice card, write a 45-second script.\nTopic: [one tip].\nFormat: HOOK / WHY IT MATTERS / DO THIS / CLOSE.\nSpeakable out loud. No stage directions. No \"Hey guys\".\n",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "checks",
+        text: "A 30-second human check before you publish",
+      },
+      {
+        type: "steps",
+        items: [
+          {
+            title: "Read it out loud",
+            text: "If you stumble, the sentence is too long or too formal. Cut it.",
+          },
+          {
+            title: "Hunt the opener",
+            text: "Delete any first line that could sit on a thousand other articles unchanged.",
+          },
+          {
+            title: "Count the opinions",
+            text: "A human take has at least one line you would defend in a comment thread.",
+          },
+          {
+            title: "Check for fake certainty",
+            text: "If ChatGPT invented a stat or a quote, remove it. Guessing is how AI writing gets you in trouble.",
+          },
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "when-to-stop",
+        text: "When to stop using ChatGPT for the words",
+      },
+      {
+        type: "paragraph",
+        text: "Use it to outline, rephrase, and stress-test. Keep the lines that carry your judgment for yourself: the story only you lived, the tradeoff you made, the thing that failed last Tuesday. Readers can tell when those parts are missing, even if every sentence is polished.",
+      },
+      {
+        type: "note",
+        title: "For coding prompts too",
+        text: "The same idea applies in Cursor and other coding agents: give constraints, examples, and a ban on vague \"best practices\" filler. If you want developer-specific prompts, use the [Cursor prompt pack](/blog/cursor-prompts-that-save-hours).",
+      },
+    ],
+  },
+  {
+    slug: "cinematic-ai-video-prompts",
+    title: "24 Cinematic AI Video Prompts You Can Copy Today",
+    description:
+      "A free pack of 24 cinematic AI video prompts for 16:9 and 9:16, built from one formula you can reuse in any video model.",
+    excerpt:
+      "Copy-ready cinematic prompts for rain, desert, ocean, space, and city shots, plus the five-part formula that makes them work.",
+    category: "AI Video",
+    date: "2026-10-19",
+    readingMinutes: 10,
+    featured: true,
+    author: "CodeAndBuild Team",
+    coverImage: "/images/ai-video-prompt-pack.jpg",
+    tags: ["AI Video", "Prompts", "Creators", "Free"],
+    content: [
+      {
+        type: "paragraph",
+        text: "Most AI video prompts fail for the same reason: they describe a picture and forget the camera. A video model needs to know what moves, how the camera moves, and how long the moment lasts. The 24 prompts below all follow one formula, so once you understand it you can write your own in a minute. Every prompt is plain text. Paste it into the video model you already use, set the duration to 5 to 8 seconds, and change the subject to fit your story.",
+      },
+      {
+        type: "paragraph",
+        text: "Save this page. The prompts are grouped by mood so you can build a full short from one section: an opening shot, a middle shot, and a closing shot that share the same light and color.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "formula",
+        text: "The five-part formula behind every prompt",
+      },
+      {
+        type: "steps",
+        items: [
+          { title: "Shot size", text: "Wide, medium, close-up, or macro. One choice per prompt." },
+          { title: "Subject and action", text: "One subject doing one visible thing: walking, turning, pouring, rising." },
+          { title: "Place and time", text: "Where it happens and the light: blue hour, golden hour, neon night, overcast noon." },
+          { title: "Camera move", text: "Slow push in, dolly left, orbit, crane up, handheld follow, or locked tripod." },
+          { title: "Look", text: "Lens, color, and texture: anamorphic, 35mm film grain, shallow depth of field, soft haze." },
+        ],
+      },
+      {
+        type: "code",
+        language: "text",
+        filename: "formula.txt",
+        code: "[shot size] of [subject] [doing one action], [place] at [time of day], [camera move], [lens and look], cinematic, no text\n",
+      },
+      {
+        type: "note",
+        title: "One action per clip",
+        text: "If a prompt asks for a person to walk in, sit down, and pour coffee, the model has to squeeze three beats into six seconds. Pick one beat. Make the next beat the next clip.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "city",
+        text: "Night city and neon (6 prompts)",
+      },
+      {
+        type: "list",
+        ordered: true,
+        items: [
+          "Wide shot of a lone figure with a clear umbrella walking down a rain-soaked neon street at night, slow dolly following from behind, reflections on wet pavement, anamorphic, teal and magenta, cinematic, no text.",
+          "Close-up of raindrops hitting a puddle that reflects pink and blue neon signs, locked tripod, macro lens, shallow depth of field, slow motion, cinematic, no text.",
+          "Aerial wide shot of a futuristic city skyline at blue hour, slow crane forward between glowing towers, light haze, volumetric light, cinematic, no text.",
+          "Medium shot of steam rising from a street food stall under warm bulbs at night, slow push in, 35mm film grain, warm orange against cool blue shadows, cinematic, no text.",
+          "Wide shot of an empty subway platform as a train arrives with light streaks, locked tripod, motion blur on the train, fluorescent green tint, cinematic, no text.",
+          "Close-up of a hand wiping fog off a rainy cafe window to reveal the neon street outside, slow rack focus from glass to street, soft bokeh, cinematic, no text.",
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "nature",
+        text: "Nature and landscape (6 prompts)",
+      },
+      {
+        type: "list",
+        ordered: true,
+        items: [
+          "Wide shot of wind sweeping sand over desert dunes at golden hour, slow dolly left, long shadows, warm amber haze, anamorphic, cinematic, no text.",
+          "Wide shot of a lighthouse on black rocks as storm waves crash below, locked tripod, dark clouds rolling, spray in the air, desaturated blue, cinematic, no text.",
+          "Low wide shot of a tropical waterfall in a misty jungle, slow crane up from the pool to the top of the falls, light rays through leaves, lush green, cinematic, no text.",
+          "Medium shot of pink cherry blossom petals falling over a quiet park path, slow push in, soft morning light, pastel tones, shallow depth of field, cinematic, no text.",
+          "Wide shot of a snowy log cabin with warm glowing windows at dusk, slow push in, gentle snowfall, cool blue against warm gold, cinematic, no text.",
+          "Underwater wide shot of sunlight beams moving over a colorful coral reef with a school of small fish, slow forward drift, turquoise water, cinematic, no text.",
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "story",
+        text: "Story moments with people (6 prompts)",
+      },
+      {
+        type: "paragraph",
+        text: "These use generic adults, not real people. Keep the clothing and hair the same across clips if you want them to read as one character.",
+      },
+      {
+        type: "list",
+        ordered: true,
+        items: [
+          "Medium shot of a young woman in a camel coat turning toward the camera on a city bridge at blue hour, slow orbit, warm streetlamp light, anamorphic, cinematic, no text.",
+          "Close-up of an older man's hands opening a worn leather journal by candlelight, slow push in, warm flicker, shallow depth of field, cinematic, no text.",
+          "Wide shot of two friends running along the edge of the ocean at sunset, handheld follow, lens flare, golden light, joyful, cinematic, no text.",
+          "Medium shot of a chef sprinkling salt over a sizzling pan in a dark kitchen, locked tripod, backlit steam, slow motion, cinematic, no text.",
+          "Wide shot of a lone hiker standing on a ridge above clouds at sunrise, slow crane up and back, epic scale, warm pink sky, cinematic, no text.",
+          "Close-up of a child's paper boat drifting down a rain gutter, low angle tracking alongside, shallow depth of field, soft overcast light, cinematic, no text.",
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "scifi",
+        text: "Sci-fi and fantasy (6 prompts)",
+      },
+      {
+        type: "list",
+        ordered: true,
+        items: [
+          "Wide shot through the round window of a space station as Earth slowly rotates below, locked tripod, soft blue rim light, cinematic, no text.",
+          "Medium shot of a glowing magic book opening on its own in a candle-lit library, slow push in, floating dust motes, warm gold light, cinematic, no text.",
+          "Low wide shot of a sleek red race car accelerating on a coastal road at dusk, tracking shot alongside, motion blur, orange and violet sky, cinematic, no text.",
+          "Wide shot of a giant whale made of light swimming above a night city, slow tilt up, bioluminescent blue, dreamlike, cinematic, no text.",
+          "Close-up of a robot hand gently holding a small green sprout, slow rack focus from metal fingers to leaf, soft studio light, cinematic, no text.",
+          "Wide shot of floating islands with waterfalls pouring into clouds at sunrise, slow crane forward, fantasy, pastel sky, cinematic, no text.",
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "ratio",
+        text: "16:9 or 9:16?",
+      },
+      {
+        type: "table",
+        headers: ["Ratio", "Best for", "How to adjust the prompt"],
+        rows: [
+          ["16:9", "YouTube, websites, trailers", "Use wide shots, dolly moves, and horizons."],
+          ["9:16", "TikTok, Reels, Shorts", "Use medium and close shots, tilt and crane moves, subject centered."],
+          ["1:1", "Feed posts, thumbnails", "Center the subject and keep the move small."],
+        ],
+      },
+      {
+        type: "paragraph",
+        text: "A wide landscape prompt rendered in 9:16 wastes most of the frame on sky and ground. For vertical video, change \"wide shot\" to \"medium shot\", and change \"dolly left\" to \"slow tilt up\" or \"crane up\". The vertical frame rewards vertical motion.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "fix",
+        text: "When a clip comes out wrong",
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          "**The scene melts or morphs.** Remove a second action, slow the camera, and shorten the clip to 5 seconds.",
+          "**Random text appears.** Keep \"no text\" at the end and remove words like sign, poster, or label from the scene.",
+          "**The camera does nothing.** Put the camera move earlier in the prompt and use a common phrase like \"slow push in\".",
+          "**Faces look off.** Use a medium or wide shot instead of a close-up, or start from a still image you already like.",
+        ],
+      },
+      {
+        type: "paragraph",
+        text: "Want to turn these clips into a finished story? Read [how to make a short film from one character sheet](/blog/character-sheet-short-film) next, or plan a vertical channel with [the faceless Shorts workflow](/blog/faceless-youtube-shorts-with-ai).",
+      },
+      {
+        type: "note",
+        title: "Make it yours",
+        text: "Change one word in each prompt: the color, the time of day, or the subject. That small change is what makes a clip look like your channel instead of everyone else's copy of the same prompt.",
+      },
+    ],
+  },
+  {
+    slug: "faceless-youtube-shorts-with-ai",
+    title: "Start a Faceless YouTube Shorts Channel with AI: The Full Workflow",
+    description:
+      "Pick a niche, write a 45-second script, generate a voice and clips, edit in 9:16, and post on a schedule, all without showing your face.",
+    excerpt:
+      "A step-by-step faceless Shorts workflow: niche, hook, script, AI voice, AI clips, captions, and a posting rhythm you can keep.",
+    category: "AI Video",
+    date: "2026-10-19",
+    readingMinutes: 11,
+    featured: true,
+    author: "CodeAndBuild Team",
+    coverImage: "/images/faceless-shorts-studio.jpg",
+    tags: ["AI Video", "YouTube Shorts", "Creators", "Workflow"],
+    content: [
+      {
+        type: "paragraph",
+        text: "A faceless channel is a channel where the story is the star. You write the script, an AI voice reads it, and AI clips or stills carry the picture. It works best for topics people want to learn or feel: history moments, space facts, short stories, tech tips, and calm nature narration. This guide is the full loop, from picking a niche to posting the tenth video. It does not promise views. It gives you a process that lets you publish consistently, which is what every channel that grows has in common.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "niche",
+        text: "Step 1: Pick a niche you can fill for 100 videos",
+      },
+      {
+        type: "paragraph",
+        text: "Write down 20 video ideas before you choose. If you cannot reach 20, the niche is too narrow. If every idea could belong to any channel, it is too broad. Good faceless niches have a repeatable shape, so each video feels like part of a series.",
+      },
+      {
+        type: "table",
+        headers: ["Niche", "Repeatable shape", "Visual style"],
+        rows: [
+          ["Space facts", "One surprising fact in 40 seconds", "Planets, stars, slow camera drifts"],
+          ["History in a minute", "One moment, one person, one ending", "Painterly stills with slow push-ins"],
+          ["Two-sentence horror", "Setup, twist, silence", "Dark rooms, rain, flickering light"],
+          ["Tech tips", "Problem, fix, result", "Screen recordings and close-up hands"],
+          ["Calm nature", "Place, sound, one line of thought", "Wide landscapes, gentle motion"],
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "hook",
+        text: "Step 2: Write the hook first",
+      },
+      {
+        type: "paragraph",
+        text: "The first two seconds decide whether someone keeps watching. Write the hook before the rest of the script. A strong hook makes a promise the video keeps: a question, a surprising number, or the end of the story shown first.",
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          "\"There is a planet where it rains glass, sideways.\"",
+          "\"This man was paid to stay awake for 11 days.\"",
+          "\"Turn this one setting off and your phone lasts all day.\"",
+          "\"The last message on the lighthouse log said only one word.\"",
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "script",
+        text: "Step 3: A 45-second script template",
+      },
+      {
+        type: "paragraph",
+        text: "A narrator speaks about 130 to 150 words per minute. A 45-second Short is roughly 100 words. That is short enough that every sentence has to earn its place.",
+      },
+      {
+        type: "code",
+        language: "text",
+        filename: "shorts-script-template.txt",
+        code: "HOOK (0-3s, 10 words): the surprising line.\nCONTEXT (3-15s, 30 words): where, when, who.\nTURN (15-35s, 45 words): the detail nobody expects.\nPAYOFF (35-42s, 15 words): answer the hook.\nLOOP (42-45s, 5 words): a line that leads back to the start.\n",
+      },
+      {
+        type: "paragraph",
+        text: "The loop line is a quiet trick. If the last sentence flows back into the first, viewers often watch twice without noticing, and a rewatch is one of the strongest signals a Short can earn. Ask an AI assistant to draft the script with that template, then rewrite it in your own words. The rewrite is what makes the channel sound like a person instead of a feed.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "voice",
+        text: "Step 4: Generate the voice",
+      },
+      {
+        type: "paragraph",
+        text: "Pick one voice and keep it for the whole channel. A consistent voice is your face. Text-to-speech tools such as ElevenLabs let you choose a voice, adjust stability, and export an audio file. Add punctuation to control pace: a comma is a short pause, a full stop is a longer one, and a line break before the payoff gives it weight. For a developer setup that generates voice from code, see [the ElevenLabs voiceover guide](/blog/elevenlabs-voiceover-nextjs).",
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          "Export the voice first. The edit is timed to the voice, not the other way around.",
+          "Keep the speed natural. Faster than normal sounds like an ad.",
+          "Use only voices you have rights to use. Do not clone a real person's voice without their permission.",
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "clips",
+        text: "Step 5: Make the clips in 9:16",
+      },
+      {
+        type: "paragraph",
+        text: "Split the script into 5 to 7 beats and make one visual per beat. Generate a still image first for each beat, then animate only the important ones into 5-second clips. Stills with a slow zoom are fine for the rest. Use vertical-friendly prompts: medium and close shots, the subject centered, and vertical camera moves like tilt up or crane up. The [cinematic prompt pack](/blog/cinematic-ai-video-prompts) has 24 prompts you can adapt.",
+      },
+      {
+        type: "code",
+        language: "text",
+        filename: "beat-prompt.txt",
+        code: "Vertical 9:16, medium shot of a lighthouse keeper's desk with an open logbook and a flickering oil lamp, slow push in, storm outside the window, cold blue and warm amber, cinematic, no text.\n",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "edit",
+        text: "Step 6: Edit, caption, and add sound",
+      },
+      {
+        type: "steps",
+        items: [
+          { title: "Lay the voice on the timeline", text: "Cut each visual to start on the word it illustrates." },
+          { title: "Change the picture every 2 to 4 seconds", text: "Motion keeps attention. A still that holds for ten seconds feels like a slideshow." },
+          { title: "Add large captions", text: "Most people watch on mute at first. Keep captions in the middle third so the app's buttons do not cover them." },
+          { title: "Add quiet music and one sound effect", text: "Music under the voice, never over it. One well-placed sound, like thunder or a click, makes the turn land." },
+          { title: "Export 1080×1920", text: "Vertical, 30 frames per second, under 60 seconds." },
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "post",
+        text: "Step 7: Post on a rhythm you can keep",
+      },
+      {
+        type: "paragraph",
+        text: "Three Shorts a week for three months beats twenty Shorts in one week and then silence. Batch the work: write five scripts on one day, generate voices and visuals on the next, edit on the third. Post the same Short to YouTube Shorts, TikTok, and Instagram Reels, and write a title that repeats the hook in plain words. After ten videos, look at which hooks kept people past the first three seconds and make more of that shape.",
+      },
+      {
+        type: "note",
+        title: "Stay on the right side of the rules",
+        text: "Platforms label and limit content that misleads people. Do not present AI scenes as real news footage, do not use real people's likeness or voice without permission, and use music you have the rights to. Original stories and clearly creative visuals are what last.",
+      },
+    ],
+  },
+  {
+    slug: "cursor-prompts-that-save-hours",
+    title: "12 Cursor Prompts That Save Developers Hours Every Week",
+    description:
+      "Copy-ready prompts for Cursor and other AI coding agents: explain a repo, fix a failing test, review a diff, write a migration, and more.",
+    excerpt:
+      "Twelve prompts for real coding work, each with the context it needs and the stopping rule that keeps the agent honest.",
+    category: "AI Coding",
+    date: "2026-10-19",
+    readingMinutes: 10,
+    featured: true,
+    author: "CodeAndBuild Team",
+    coverImage: "/images/cursor-prompt-library.jpg",
+    tags: ["Cursor", "AI Coding", "Prompts", "Productivity"],
+    content: [
+      {
+        type: "paragraph",
+        text: "An AI coding agent is only as good as the job description you give it. \"Fix this\" gets a guess. A prompt that names the goal, the files, the constraint, and the way to check the result gets work you can merge. These twelve prompts are the ones worth keeping in a snippet file. Each one has three parts: what to do, what to read first, and when to stop. Paste them into Cursor, Claude Code, or any agent that can read your repo.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "understand",
+        text: "Understand code faster",
+      },
+      {
+        type: "code",
+        language: "text",
+        filename: "1-explain-repo.txt",
+        code: "Explain this repository to a new developer. Read package.json, the top-level folders, and the main entry points first. Give me: what the app does, how a request flows from the route to the data, where config and secrets are read, and the three files I should read first. Do not change any files.\n",
+      },
+      {
+        type: "code",
+        language: "text",
+        filename: "2-trace-feature.txt",
+        code: "Trace how [feature, e.g. the contact form] works end to end. List every file involved in order, with one sentence each about its role. Point out anything that looks unused or duplicated. Do not edit code.\n",
+      },
+      {
+        type: "code",
+        language: "text",
+        filename: "3-explain-error.txt",
+        code: "Here is an error and its stack trace: [paste]. Find the line in this repo where it starts, explain the cause in plain words, and propose the smallest fix. Show the fix as a diff but do not apply it yet.\n",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "fix",
+        text: "Fix and change code safely",
+      },
+      {
+        type: "code",
+        language: "text",
+        filename: "4-failing-test.txt",
+        code: "The test [name] is failing. Run it, read the failure, and fix the code under test, not the test, unless the test is clearly wrong. Explain which one you changed and why. Run the test again and stop when it passes.\n",
+      },
+      {
+        type: "code",
+        language: "text",
+        filename: "5-small-change.txt",
+        code: "Make this change: [describe]. Touch as few files as possible. Match the existing style and naming. Do not add new dependencies. When done, run the typecheck and show me the diff.\n",
+      },
+      {
+        type: "code",
+        language: "text",
+        filename: "6-refactor.txt",
+        code: "Refactor [file or function] so it is easier to read, without changing behavior. Keep the public API the same. List the behavior you preserved, and run the existing tests before and after.\n",
+      },
+      {
+        type: "note",
+        title: "Always give a stopping rule",
+        text: "\"Stop when the test passes\" and \"show me the diff before applying\" turn an open-ended agent into a predictable one. Without a stopping rule, agents tend to keep \"improving\" files you did not ask about.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "build",
+        text: "Build new pieces",
+      },
+      {
+        type: "code",
+        language: "text",
+        filename: "7-new-component.txt",
+        code: "Create a [component] that [does X]. Look at two existing components in components/ first and follow their structure, styling, and prop naming. Make it accessible: labels, keyboard support, and focus states. Use it on [page] so I can see it.\n",
+      },
+      {
+        type: "code",
+        language: "text",
+        filename: "8-api-route.txt",
+        code: "Add an API route at [path] that [does X]. Validate the input, return clear JSON errors with the right status codes, and read secrets from process.env on the server only. Never put a key in client code. Add a short example request I can run with curl.\n",
+      },
+      {
+        type: "code",
+        language: "text",
+        filename: "9-migration.txt",
+        code: "Write a database migration that [adds X]. Make it safe to run on a table that already has data: no locks on large tables, a default for new non-null columns, and a matching down migration. Explain any risk before writing it.\n",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "review",
+        text: "Review and ship",
+      },
+      {
+        type: "code",
+        language: "text",
+        filename: "10-review-diff.txt",
+        code: "Review my uncommitted changes like a senior engineer. Look for bugs, security problems, missing error handling, and missing tests. Ignore style nitpicks. Rank findings by severity and quote the exact lines.\n",
+      },
+      {
+        type: "code",
+        language: "text",
+        filename: "11-write-tests.txt",
+        code: "Write tests for [function]. Cover the normal case, edge cases (empty, null, very large), and one failure case. Use the test framework already in this repo. Run them and fix only the tests if they fail for setup reasons.\n",
+      },
+      {
+        type: "code",
+        language: "text",
+        filename: "12-commit-message.txt",
+        code: "Write a commit message for the staged changes. Subject line under 60 characters in the imperative mood. Add a short body only if the reason is not obvious from the diff.\n",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "example",
+        text: "One prompt, start to finish",
+      },
+      {
+        type: "paragraph",
+        text: "Here is prompt 4 on a real bug. A contact form test fails because the API returns 500 when the subject is empty. The weak version of the request is \"tests are broken, fix them.\" The agent might delete the assertion, loosen the test, or rewrite the whole route. The strong version names the test, says the code is the suspect, and gives a stopping rule.",
+      },
+      {
+        type: "code",
+        language: "text",
+        filename: "real-example.txt",
+        code: "The test \"rejects an empty subject\" in tests/contact.test.ts is failing with a 500. Read app/api/contact/route.ts and the test. Fix the route so an empty subject returns 400 with a JSON error, without changing the test. Run that test and stop when it passes. Show me the diff.\n",
+      },
+      {
+        type: "paragraph",
+        text: "With that prompt, the agent reads two files, adds one validation check, runs one test, and shows a five-line diff. You review it in thirty seconds. That is the whole point: a precise prompt makes the result small enough to trust.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "habits",
+        text: "Habits that make every prompt better",
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          "**Name files.** \"Look at app/api/contact/route.ts\" saves the agent from guessing and from editing the wrong copy.",
+          "**Say what not to do.** No new dependencies, no changes outside this folder, no public environment variables for secrets.",
+          "**Ask for a plan on big jobs.** \"Give me a plan first, then wait\" lets you correct the direction before 20 files change.",
+          "**Keep project rules in the repo.** Conventions you repeat in every prompt belong in a rules file. See [Cursor rules for Next.js](/blog/cursor-rules-for-nextjs).",
+          "**Read the diff.** The agent is fast. You are the reviewer. A minute reading the diff saves an hour debugging production.",
+        ],
+      },
+      {
+        type: "paragraph",
+        text: "Save these twelve as snippets and adjust the brackets for each task. After a week, you will notice which ones you use daily. Turn those into [project skills](/blog/project-skills-for-coding-agents) so the agent follows the same steps without you pasting them.",
+      },
+      {
+        type: "note",
+        title: "The agent writes, you own it",
+        text: "Treat AI output like a pull request from a fast new teammate. It is often right, sometimes confidently wrong, and always your responsibility once it is merged.",
+      },
+    ],
+  },
+  {
+    slug: "photo-to-3d-cartoon-character-ai",
+    title: "Turn a Photo into a 3D Cartoon Character with AI (Free Prompt)",
+    description:
+      "Describe a person's key features, write one 3D animated character prompt, and keep the result consistent across new poses and scenes.",
+    excerpt:
+      "The prompt and the steps to turn a portrait into a 3D animated-movie style character, then reuse it in new scenes.",
+    category: "AI Art",
+    date: "2026-10-19",
+    readingMinutes: 9,
+    featured: true,
+    author: "CodeAndBuild Team",
+    coverImage: "/images/photo-to-3d-character.jpg",
+    tags: ["AI Art", "3D Character", "Prompts", "Free"],
+    content: [
+      {
+        type: "paragraph",
+        text: "The 3D cartoon version of yourself is one of the most shared kinds of AI image, and it is easy to do well once you know what the model needs. The trick is not a magic style word. It is carrying over three or four features that make a face recognizable, then letting the model exaggerate everything else. The image at the top of this page is an example: the left side is an AI-generated portrait of a fictional woman, and the right side is her 3D animated version. Same curly bun, same round glasses, same mustard sweater.",
+      },
+      {
+        type: "note",
+        title: "Use photos you have permission to use",
+        text: "Make characters of yourself, or of friends and family who said yes. Do not turn strangers or celebrities into characters, and do not use photos of children without a parent's consent.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "features",
+        text: "Step 1: List the features that make the face",
+      },
+      {
+        type: "paragraph",
+        text: "Look at the photo and write down what a friend would use to describe this person in one sentence. Those are the anchor features. Most people need only four.",
+      },
+      {
+        type: "table",
+        headers: ["Feature", "Example"],
+        rows: [
+          ["Hair", "Curly dark hair in a loose top bun"],
+          ["Face detail", "Round tortoiseshell glasses, freckles, a dimple"],
+          ["Signature clothing", "Mustard-yellow chunky knit sweater"],
+          ["Expression", "Warm closed-mouth smile, slightly raised eyebrows"],
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "prompt",
+        text: "Step 2: The 3D character prompt",
+      },
+      {
+        type: "paragraph",
+        text: "Paste the photo into an image model that accepts a reference image, then use this prompt. Replace the bracketed anchors with your list. If your tool does not accept images, the text alone still works because the anchors carry the likeness.",
+      },
+      {
+        type: "code",
+        language: "text",
+        filename: "3d-character-prompt.txt",
+        code: "Stylized 3D animated movie character based on the reference photo. [Curly dark hair in a loose top bun], [round tortoiseshell glasses], [mustard-yellow chunky knit sweater], [warm smile]. Big expressive eyes, soft rounded features, smooth subsurface skin shading, detailed hair strands, gentle warm studio lighting, soft background blur, high detail render, family-friendly, no text, no logo.\n",
+      },
+      {
+        type: "paragraph",
+        text: "Avoid naming a specific movie studio. Describe the look instead: big eyes, soft shapes, subsurface skin, and warm light. You get the same feel, and the result is your own style rather than an imitation of someone's brand.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "fix",
+        text: "Step 3: Fix the three common problems",
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          "**It does not look like them.** Add one more anchor feature, or move the anchors to the start of the prompt so they get more weight.",
+          "**It looks too realistic.** Add \"exaggerated proportions, larger eyes, rounder face\" and lower the reference image strength if your tool has that setting.",
+          "**It looks too young.** Add the age range, such as \"adult in her late twenties\", and keep adult clothing.",
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "sheet",
+        text: "Step 4: Make a character sheet so it stays consistent",
+      },
+      {
+        type: "paragraph",
+        text: "One good image is a profile picture. A character you can reuse needs a sheet: the same character from the front, side, and back on a plain background. Use your best 3D result as the reference image and run this prompt.",
+      },
+      {
+        type: "code",
+        language: "text",
+        filename: "character-sheet-prompt.txt",
+        code: "Character turnaround sheet of the same 3D animated character from the reference image: front view, three-quarter view, side view, and back view, standing in a neutral pose, evenly spaced on a plain light cream background, same hair, glasses, and sweater in every view, soft even studio lighting, no text, no labels.\n",
+      },
+      {
+        type: "paragraph",
+        text: "Save the sheet. Every new scene starts by attaching it as the reference. That is how you get the same character in a coffee shop, on a beach, and in a comic strip without it turning into a different person each time. The full method for building a story from a sheet is in [how to make a short film from one character sheet](/blog/character-sheet-short-film).",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "scenes",
+        text: "Step 5: Put the character in new scenes",
+      },
+      {
+        type: "code",
+        language: "text",
+        filename: "scene-prompts.txt",
+        code: "Same 3D character from the reference sheet, sitting in a cozy cafe by a rainy window, holding a mug with both hands, warm lamp light, soft bokeh, 16:9, no text.\n\nSame 3D character from the reference sheet, walking on a beach at sunset with sandals in one hand, wind in her hair, golden light, 9:16, no text.\n\nSame 3D character from the reference sheet, typing on a laptop at a desk covered with sticky notes, focused expression, night city outside, 1:1, no text.\n",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "styles",
+        text: "Swap the style, keep the person",
+      },
+      {
+        type: "paragraph",
+        text: "Once the anchor features work, you can change only the style line and keep the rest of the prompt. The person stays recognizable because the anchors did not change. Try these replacements for the style sentence:",
+      },
+      {
+        type: "table",
+        headers: ["Style", "Replace the style sentence with"],
+        rows: [
+          ["Clay figure", "Handmade stop-motion clay figure, visible thumbprints, matte texture, miniature set lighting"],
+          ["Collectible toy", "Vinyl collectible toy figure, glossy plastic, simple shapes, product photo on a pastel backdrop"],
+          ["Anime", "2D anime character illustration, clean line art, cel shading, soft gradient sky background"],
+          ["Video game hero", "Stylized 3D game character, hand-painted textures, heroic pose, rim light"],
+          ["Watercolor", "Loose watercolor portrait, soft paper texture, gentle color bleeds, white margin"],
+        ],
+      },
+      {
+        type: "paragraph",
+        text: "Make a set of three styles of the same person and post them together. A grid of versions invites people to pick a favorite in the comments, which is exactly the kind of conversation that helps a post travel further.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "share",
+        text: "Step 6: Ideas that people love to share",
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          "A before-and-after split of the photo and the character, like the cover of this guide.",
+          "The character doing your real job: coding, cooking, teaching, driving.",
+          "A family or team set where everyone gets a character in the same style.",
+          "A four-panel comic of a small daily moment, using the sheet for every panel.",
+          "A short animated clip: animate one scene into 5 seconds with a gentle camera push. The [cinematic prompt pack](/blog/cinematic-ai-video-prompts) shows how to phrase the motion.",
+        ],
+      },
+      {
+        type: "note",
+        title: "Label it as AI",
+        text: "When you post, say the image is AI-generated. People enjoy the transformation more when they know how it was made, and many platforms ask for the label anyway.",
+      },
+    ],
+  },
+];

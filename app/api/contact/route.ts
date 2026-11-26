@@ -67,6 +67,49 @@ async function sendWithFormspree(formId: string, payload: ContactPayload) {
   return true;
 }
 
+const FREE_INBOX = "ramliancung41@gmail.com";
+
+async function sendWithFormSubmit(payload: ContactPayload) {
+  const response = await fetch(
+    `https://formsubmit.co/ajax/${FREE_INBOX}`,
+    {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+        Origin: "https://www.codeandbuild.tech",
+        Referer: "https://www.codeandbuild.tech/contact",
+      },
+      body: JSON.stringify({
+        name: payload.name,
+        email: payload.email,
+        subject: payload.subject,
+        message: payload.message,
+        _replyto: payload.email,
+        _subject: `[CodeAndBuild] ${payload.subject}`,
+        _template: "table",
+        _captcha: "false",
+      }),
+    },
+  );
+
+  const detail = await response.text();
+  let success = response.ok;
+  try {
+    const data = JSON.parse(detail) as { success?: boolean | string };
+    if (data.success === false || data.success === "false") success = false;
+  } catch {
+    success = false;
+  }
+
+  if (!success) {
+    console.error("FormSubmit contact delivery failed", response.status, detail.slice(0, 300));
+    return false;
+  }
+
+  return true;
+}
+
 async function sendWithResend(payload: ContactPayload) {
   const apiKey = process.env.RESEND_API_KEY;
   const to = process.env.CONTACT_TO_EMAIL;
@@ -121,15 +164,16 @@ export async function POST(request: Request) {
   if (/^[a-z0-9]+$/i.test(formId)) {
     const sent = await sendWithFormspree(formId, payload);
     if (sent) return Response.json({ ok: true });
-    return jsonError("We could not send your message. Email contact@codeandbuild.tech and we will read it there.", 502);
+    return jsonError("We could not send your message. Try again in a moment.", 502);
   }
 
   if (process.env.RESEND_API_KEY && process.env.CONTACT_TO_EMAIL) {
     const sent = await sendWithResend(payload);
     if (sent) return Response.json({ ok: true });
-    return jsonError("We could not send your message. Email contact@codeandbuild.tech and we will read it there.", 502);
+    return jsonError("We could not send your message. Try again in a moment.", 502);
   }
 
-  console.error("Contact form has no FORMSPREE_FORM_ID or RESEND_API_KEY + CONTACT_TO_EMAIL.");
-  return jsonError("We could not send your message. Email contact@codeandbuild.tech and we will read it there.", 503);
+  const sent = await sendWithFormSubmit(payload);
+  if (sent) return Response.json({ ok: true });
+  return jsonError("We could not send your message. Try again in a moment.", 502);
 }

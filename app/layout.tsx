@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/react";
 import { Geist, Geist_Mono } from "next/font/google";
 import Script from "next/script";
+import { ConsentBanner } from "@/components/ConsentBanner";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import "./globals.css";
@@ -23,14 +24,18 @@ export const metadata: Metadata = {
     template: "%s | CodeAndBuild",
   },
   description:
-    "Learn web development, Next.js, software engineering, and modern tech tutorials step-by-step.",
+    "Free step-by-step guides for Next.js, AI coding, AI video, and game development, with code and prompts you can use today.",
   keywords: [
-    "Programming",
-    "Next.js",
+    "Next.js tutorial",
     "React",
+    "AI coding",
+    "Cursor",
+    "AI video",
+    "AI image prompts",
+    "Supabase",
+    "Blender to Unity",
     "Web Development",
     "Tech Blog",
-    "Software Engineering",
   ],
   authors: [{ name: "Ram Lian Cung", url: "https://codeandbuild.tech" }],
   creator: "Ram Lian Cung",
@@ -48,19 +53,14 @@ export const metadata: Metadata = {
   openGraph: {
     title: "CodeAndBuild | Programming & Tech Guides",
     description:
-      "Learn web development, Next.js, software engineering, and modern tech tutorials step-by-step.",
+      "Free step-by-step guides for Next.js, AI coding, AI video, and game development, with code and prompts you can use today.",
     url: "https://codeandbuild.tech",
     siteName: "CodeAndBuild",
     locale: "en_US",
     type: "website",
-    images: [
-      {
-        url: "/images/logo.png",
-        width: 221,
-        height: 184,
-        alt: "CodeAndBuild",
-      },
-    ],
+  },
+  twitter: {
+    card: "summary_large_image",
   },
   robots: {
     index: true,
@@ -94,6 +94,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
         <Footer />
+        <ConsentBanner />
         <Analytics />
         <Script
           async

@@ -54,7 +54,7 @@ export function Navbar() {
           <span className="truncate">{site.name}</span>
         </Link>
         <div className="flex items-center gap-2">
-          <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+          <nav aria-label="Main" className="hidden items-center gap-0.5 lg:flex">
             {siteNav.map((item) => {
               const active = isActive(pathname, item.href);
               return (
@@ -62,9 +62,9 @@ export function Navbar() {
                   key={item.href}
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={`relative rounded-full px-3 py-1.5 text-sm transition-colors ${
+                  className={`relative whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm transition-colors ${
                     active
-                      ? "font-medium text-foreground after:absolute after:inset-x-3 after:-bottom-2 after:h-px after:bg-foreground"
+                      ? "font-medium text-foreground after:absolute after:inset-x-2.5 after:-bottom-2 after:h-px after:bg-foreground"
                       : "text-muted hover:bg-foreground/5 hover:text-foreground"
                   }`}
                 >
@@ -76,7 +76,7 @@ export function Navbar() {
           <TranslateSelect />
           <button
             type="button"
-            className="rounded-full border border-border px-3 py-1.5 text-sm text-foreground transition-colors hover:bg-foreground/5 md:hidden"
+            className="rounded-full border border-border px-3 py-1.5 text-sm text-foreground transition-colors hover:bg-foreground/5 lg:hidden"
             aria-expanded={open}
             aria-controls="site-menu"
             onClick={() => setOpen((value) => !value)}
@@ -88,7 +88,7 @@ export function Navbar() {
       <nav
         id="site-menu"
         aria-label="Mobile"
-        className={`border-t border-border px-4 py-3 md:hidden ${open ? "block" : "hidden"}`}
+        className={`border-t border-border px-4 py-3 lg:hidden ${open ? "block" : "hidden"}`}
       >
         <ul className="mx-auto flex w-full max-w-6xl flex-col gap-1">
           {siteNav.map((item) => {

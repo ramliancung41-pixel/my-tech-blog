@@ -1,7 +1,7 @@
-import { getAllPosts } from "@/lib/posts";
+import { getPosts } from "@/lib/content";
 import { absoluteUrl, site } from "@/lib/site";
 
-export const dynamic = "force-static";
+export const revalidate = 300;
 
 function escapeXml(value: string) {
   return value
@@ -24,8 +24,8 @@ function rfc822(date: string) {
   return new Date(`${date}T00:00:00.000Z`).toUTCString();
 }
 
-export function GET() {
-  const posts = getAllPosts();
+export async function GET() {
+  const posts = await getPosts();
   const lastBuildDate = rfc822(posts[0]?.date ?? "2026-09-24");
   const channelImage = absoluteUrl("/images/logo.png");
 
@@ -33,7 +33,7 @@ export function GET() {
     .map((post) => {
       const link = absoluteUrl(`/blog/${post.slug}`);
       const image = post.coverImage
-        ? `\n      <media:content url="${escapeXml(absoluteUrl(post.coverImage))}" medium="image" type="${imageMime(post.coverImage)}" />`
+        ? `\n      <media:content url="${escapeXml(absoluteUrl(post.coverImage))}" medium="image" type="${imageMime(post.coverImage.split("?")[0])}" />`
         : "";
 
       return `    <item>

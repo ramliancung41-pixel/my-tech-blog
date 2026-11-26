@@ -19,7 +19,7 @@ export function ArticleCard({
         <div className="relative aspect-[16/9] border-b border-border">
           <CoverImage
             src={post.coverImage}
-            alt={post.title}
+            alt={post.coverAlt ?? post.title}
             sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
           />
         </div>

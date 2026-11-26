@@ -1,5 +1,65 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
+import { CopyCodeButton } from "@/components/CopyCodeButton";
+import { CoverImage } from "@/components/CoverImage";
 import type { PostBlock } from "@/lib/posts";
+
+const CODE_KEYWORDS = new Set([
+  "const",
+  "let",
+  "return",
+  "async",
+  "await",
+  "function",
+  "export",
+  "import",
+  "from",
+  "if",
+  "else",
+  "type",
+  "new",
+  "class",
+  "interface",
+  "try",
+  "catch",
+  "typeof",
+  "default",
+  "true",
+  "false",
+  "null",
+  "undefined",
+]);
+
+function highlightCode(code: string) {
+  const pattern =
+    /\/\/.*|\/\*[\s\S]*?\*\/|`(?:\\[\s\S]|[^`])*`|'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|[A-Za-z_][A-Za-z0-9_]*/g;
+  const nodes: ReactNode[] = [];
+  let last = 0;
+  let match: RegExpExecArray | null;
+
+  while ((match = pattern.exec(code))) {
+    const token = match[0];
+    if (match.index > last) {
+      nodes.push(<span key={`gap-${last}`}>{code.slice(last, match.index)}</span>);
+    }
+
+    let className = "";
+    if (token.startsWith("//") || token.startsWith("/*")) className = "text-zinc-500";
+    else if (token.startsWith("'") || token.startsWith('"') || token.startsWith("`")) {
+      className = "text-emerald-300";
+    } else if (CODE_KEYWORDS.has(token)) className = "text-sky-300";
+
+    nodes.push(
+      <span key={`tok-${match.index}`} className={className || undefined}>
+        {token}
+      </span>,
+    );
+    last = match.index + token.length;
+  }
+
+  if (last < code.length) nodes.push(<span key={`gap-${last}`}>{code.slice(last)}</span>);
+  return nodes;
+}
 
 function RichText({ text }: { text: string }) {
   const parts = text.split(/(`[^`]+`|\[[^\]]+\]\([^)]+\)|\*\*[^*]+\*\*)/g);
@@ -134,11 +194,25 @@ export function ArticleBody({ blocks }: { blocks: PostBlock[] }) {
                 className="mt-6 overflow-hidden rounded-xl border border-white/10 bg-code-bg"
               >
                 <figcaption className="flex items-center justify-between gap-4 border-b border-white/10 px-4 py-2 font-mono text-xs text-zinc-400">
-                  <span className="truncate">{block.filename}</span>
-                  <span className="shrink-0 uppercase tracking-wide">{block.language}</span>
+                  <span className="flex min-w-0 items-center gap-3">
+                    <span className="flex shrink-0 gap-1.5" aria-hidden="true">
+                      <span className="h-2.5 w-2.5 rounded-full bg-red-400/70" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-amber-300/70" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/70" />
+                    </span>
+                    <span className="truncate">{block.filename}</span>
+                  </span>
+                  <span className="flex shrink-0 items-center gap-3">
+                    <span className="uppercase tracking-wide">{block.language}</span>
+                    <CopyCodeButton code={block.code} />
+                  </span>
                 </figcaption>
-                <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-6 text-zinc-100">
-                  <code>{block.code}</code>
+                <pre
+                  className={`overflow-x-auto p-4 font-mono text-[13px] leading-6 text-zinc-100 ${
+                    block.language === "text" ? "whitespace-pre-wrap break-words" : ""
+                  }`}
+                >
+                  <code>{block.language === "text" ? block.code : highlightCode(block.code)}</code>
                 </pre>
               </figure>
             );
@@ -187,6 +261,15 @@ export function ArticleBody({ blocks }: { blocks: PostBlock[] }) {
                   </tbody>
                 </table>
               </div>
+            );
+          case "figure":
+            return (
+              <figure key={key} className="mt-6">
+                <div className="relative aspect-[16/9] overflow-hidden rounded-2xl border border-border">
+                  <CoverImage src={block.src} alt={block.alt} sizes="(min-width: 1024px) 42rem, 100vw" />
+                </div>
+                <figcaption className="mt-2 text-sm leading-6 text-muted">{block.caption}</figcaption>
+              </figure>
             );
           case "steps":
             return (

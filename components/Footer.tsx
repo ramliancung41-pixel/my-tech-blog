@@ -1,29 +1,46 @@
 import Image from "next/image";
 import Link from "next/link";
 import { site } from "@/lib/site";
+import { topics } from "@/lib/topics";
 
 const footerColumns = [
   {
-    title: "Publication",
+    title: "Guides",
     links: [
-      { href: "/", label: "Home" },
-      { href: "/#guides", label: "Guides" },
-      { href: "/blog/how-to-get-google-adsense-approved", label: "Latest guide" },
+      { href: "/blog", label: "Blog / Guides" },
+      { href: "/blog/chatgpt-that-sounds-like-a-real-human", label: "Latest guide" },
+      { href: "/rss.xml", label: "RSS feed" },
     ],
+  },
+  {
+    title: "Topics",
+    links: topics.map((topic) => ({ href: `/topics/${topic.slug}`, label: topic.name })),
   },
   {
     title: "Tools",
-    links: [{ href: "/tools/code-generator", label: "Code generator" }],
-  },
-  {
-    title: "Legal",
     links: [
-      { href: "/about", label: "About" },
-      { href: "/contact", label: "Contact" },
-      { href: "/privacy-policy", label: "Privacy Policy" },
-      { href: `mailto:${site.email}`, label: site.email },
+      { href: "https://app.codeandbuild.tech/generator", label: "AI Generator" },
+      { href: "/tools/glass-login", label: "Glass login" },
+      { href: "/tools/code-generator", label: "Code generator" },
     ],
   },
+  {
+    title: "Company",
+    links: [
+      { href: "/about", label: "About Us" },
+      { href: "/contact", label: "Contact Us" },
+      { href: "/privacy-policy", label: "Privacy Policy" },
+      { href: "/terms", label: "Terms of Service" },
+    ],
+  },
+];
+
+const legalLinks = [
+  { href: "/about", label: "About Us" },
+  { href: "/contact", label: "Contact Us" },
+  { href: "/privacy-policy", label: "Privacy Policy" },
+  { href: "/terms", label: "Terms of Service" },
+  { href: "/blog", label: "Blog" },
 ];
 
 export function Footer() {
@@ -31,7 +48,7 @@ export function Footer() {
 
   return (
     <footer className="mt-auto border-t border-border">
-      <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 lg:grid-cols-4">
+      <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-3 lg:grid-cols-5">
         <div>
           <p className="group flex items-center gap-2.5 font-semibold tracking-tight text-foreground">
             <Image
@@ -43,7 +60,9 @@ export function Footer() {
             />
             {site.name}
           </p>
-          <p className="mt-4 max-w-xs text-sm leading-6 text-muted">{site.description}</p>
+          <p className="mt-4 max-w-xs text-sm leading-6 text-muted">
+            A full-stack web development and AI integration studio publishing free guides for builders.
+          </p>
         </div>
         {footerColumns.map((column) => (
           <div key={column.title}>
@@ -51,7 +70,7 @@ export function Footer() {
             <ul className="mt-4 space-y-2.5 text-sm">
               {column.links.map((item) => (
                 <li key={item.label}>
-                  {item.href.startsWith("mailto:") ? (
+                  {item.href.startsWith("http") || item.href.endsWith(".xml") ? (
                     <a href={item.href} className="text-foreground transition-colors hover:text-accent">
                       {item.label}
                     </a>
@@ -67,11 +86,21 @@ export function Footer() {
         ))}
       </div>
       <div className="border-t border-border">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-4 py-5 text-xs text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 py-5 text-xs text-muted sm:px-6 lg:flex-row lg:items-center lg:justify-between">
           <p>
-            © {year} {site.name}. Programming and tech guides.
+            © {year} {site.name}. All rights reserved. Advertising is served by Google AdSense.
           </p>
-          <p>Advertising is served by Google AdSense.</p>
+          <nav aria-label="Legal">
+            <ul className="flex flex-wrap gap-x-4 gap-y-2">
+              {legalLinks.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className="transition-colors hover:text-foreground">
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
       </div>
     </footer>

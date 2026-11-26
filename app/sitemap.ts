@@ -1,10 +1,15 @@
 import type { MetadataRoute } from "next";
-import { getAllPosts } from "@/lib/posts";
+import { getPosts, postsInTopic } from "@/lib/content";
 import { privacyUpdated } from "@/lib/privacy";
+import { termsUpdated } from "@/lib/terms";
 import { absoluteUrl } from "@/lib/site";
+import { topics } from "@/lib/topics";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const posts = getAllPosts();
+export const revalidate = 300;
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const posts = await getPosts();
+  const getTopicPosts = (slug: string) => postsInTopic(posts, slug);
 
   return [
     {
@@ -26,6 +31,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.4,
     },
     {
+      url: absoluteUrl("/blog"),
+      lastModified: posts[0]?.date ?? privacyUpdated,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    {
+      url: absoluteUrl("/terms"),
+      lastModified: termsUpdated,
+      changeFrequency: "yearly",
+      priority: 0.3,
+    },
+    {
       url: absoluteUrl("/privacy-policy"),
       lastModified: privacyUpdated,
       changeFrequency: "yearly",
@@ -37,6 +54,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.6,
     },
+    {
+      url: absoluteUrl("/tools/glass-login"),
+      lastModified: "2026-10-15",
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
+    ...topics.map((topic) => ({
+      url: absoluteUrl(`/topics/${topic.slug}`),
+      lastModified: getTopicPosts(topic.slug)[0]?.date ?? privacyUpdated,
+      changeFrequency: "weekly" as const,
+      priority: 0.7,
+    })),
     ...posts.map((post) => ({
       url: absoluteUrl(`/blog/${post.slug}`),
       lastModified: post.date,

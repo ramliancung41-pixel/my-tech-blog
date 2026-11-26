@@ -1,0 +1,501 @@
+import type { Post } from "../posts";
+
+export const videoGuides: Post[] = [
+  {
+    slug: "fal-ai-queue-image-to-video",
+    title: "Run Image-to-Video Jobs on Fal.ai with the Queue API",
+    description:
+      "Submit an image-to-video job to the Fal.ai queue, poll status, and download the clip when the request completes.",
+    excerpt:
+      "A server-side queue workflow for Fal.ai image-to-video: submit, poll, and store the finished clip.",
+    category: "AI Video",
+    date: "2026-10-11",
+    readingMinutes: 8,
+    featured: true,
+    author: "CodeAndBuild Team",
+    coverImage: "/images/fal-ai-video-queue.jpg",
+    tags: ["Fal.ai", "Video", "API", "Next.js"],
+    content: [
+      {
+        type: "paragraph",
+        text: "Image-to-video models do not finish inside a single web request. A good still can take tens of seconds, and a cold queue can take longer. If your route handler waits with the browser connection open, the platform will time the request out and the user will click again. The Fal.ai queue API is built for that wait. You submit a job, you store the request id, and you ask for status until the result URL exists.",
+      },
+      {
+        type: "paragraph",
+        text: "Call Fal from a server you control. The API key is a secret. The browser should send your own backend a prompt and a picture you already stored, then poll your backend. Your backend talks to queue.fal.run. Confirm the model id in the Fal dashboard before you hard-code one. Model ids change, and an id that worked in a tutorial can 404 after a version bump.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "submit",
+        text: "Submit the job",
+      },
+      {
+        type: "paragraph",
+        text: "A queue submit is a POST to https://queue.fal.run/ followed by the model id. The Authorization header uses the word Key and your FAL_KEY. The body is the model's input. For image-to-video that usually means a prompt and an image URL Fal can fetch. A localhost path will fail. Upload the still to a host Fal can reach, or use Fal's own file upload, and pass that URL.",
+      },
+      {
+        type: "code",
+        language: "ts",
+        filename: "lib/fal-queue.ts",
+        code: "const MODEL = \"fal-ai/ltx-video\";\n\nexport async function submitClip(input: { prompt: string; imageUrl: string }) {\n  const response = await fetch(\"https://queue.fal.run/\" + MODEL, {\n    method: \"POST\",\n    headers: {\n      Authorization: \"Key \" + process.env.FAL_KEY,\n      \"Content-Type\": \"application/json\",\n    },\n    body: JSON.stringify({\n      prompt: input.prompt,\n      image_url: input.imageUrl,\n    }),\n  });\n\n  if (!response.ok) {\n    throw new Error(\"Fal submit failed\");\n  }\n\n  return response.json() as Promise<{ request_id: string }>;\n}\n",
+      },
+      {
+        type: "paragraph",
+        text: "Store request_id next to the user and the project. If the process restarts, the job is still running on Fal and the id is the only handle you have. Also store the model id you submitted. Status URLs are easier to rebuild when you know both.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "poll",
+        text: "Poll status, then fetch the result",
+      },
+      {
+        type: "paragraph",
+        text: "Status lives at https://queue.fal.run/{model}/requests/{request_id}/status. The result lives at the same path without /status. Poll every few seconds from a worker or from a route the browser calls, and stop on COMPLETED, on an error status, or after a deadline you chose. A page that polls forever will burn the user's battery and your function invocations.",
+      },
+      {
+        type: "code",
+        language: "ts",
+        filename: "lib/fal-status.ts",
+        code: "export async function readStatus(requestId: string) {\n  const url =\n    \"https://queue.fal.run/fal-ai/ltx-video/requests/\" +\n    requestId +\n    \"/status\";\n\n  const response = await fetch(url, {\n    headers: { Authorization: \"Key \" + process.env.FAL_KEY },\n  });\n\n  if (!response.ok) {\n    throw new Error(\"Fal status failed\");\n  }\n\n  return response.json() as Promise<{ status: string }>;\n}\n",
+      },
+      {
+        type: "steps",
+        items: [
+          {
+            title: "Validate the still",
+            text: "Check type and size before submit. A 40 MB original will waste a queue slot. Resize to the model's preferred width.",
+          },
+          {
+            title: "Submit once",
+            text: "Disable the button and persist the request id. A retry needs a new decision, not an accidental second POST.",
+          },
+          {
+            title: "Poll with a deadline",
+            text: "Every 4 seconds is enough for a short clip. Give up after a few minutes and show the request id so a person can look it up.",
+          },
+          {
+            title: "Copy the file you care about",
+            text: "When status is COMPLETED, download the video URL into your own bucket. Provider URLs expire.",
+          },
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "prompts",
+        text: "Prompts that survive a short clip",
+      },
+      {
+        type: "paragraph",
+        text: "One camera move, one subject, and the same lighting as the still. \"Slow dolly in, the bottle stays centered, soft studio light\" beats a paragraph of plot. Image-to-video is a motion pass on a picture you already approved. If the still is wrong, the clip will be wrong in motion. Fix the still first.",
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          "Pros: the queue survives browser disconnects, and you can run several shots without blocking a page render.",
+          "Cons: you must persist ids, handle expired result URLs, and pay for retries that were actually double submits.",
+          "Pros: the same status loop works for more than one Fal model if you store the model id.",
+          "Cons: input field names differ by model. image_url on one model is image on another. Read the schema.",
+        ],
+      },
+      {
+        type: "paragraph",
+        text: "Log the Fal request id and your project id. Do not log the API key or the full Authorization header. When a job fails, the useful question is whether the image URL was reachable from Fal's network. Open that URL in a private window. If you cannot, Fal cannot either.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "webhook",
+        text: "Poll for a product, webhooks when you have a worker",
+      },
+      {
+        type: "paragraph",
+        text: "Polling from the page that started the job is fine while you are the only user. It is a poor fit once ten people submit shots and close their laptops. A webhook from Fal, if the model and your plan support one, lets a worker mark the row complete and copy the file without a browser. Verify the signature the provider documents before you trust the body. A public URL that marks any request id complete will be found. If you stay with polling, do it from a scheduled job that reads unfinished rows, not from a room full of open tabs. Either way, the request id in your database is the source of truth. The tab is just a view of that row. When the copy into your bucket succeeds, store your URL and stop pointing the editor at the provider URL.",
+      },
+      {
+        type: "note",
+        title: "Placeholder model id",
+        text: "fal-ai/ltx-video is an example id. Confirm the current id and the input schema in your Fal account before you ship. FAL_KEY stays on the server.",
+      },
+    ],
+  },
+  {
+    slug: "ltx-video-product-demo-shots",
+    title: "Plan an LTX Video Product Demo from a Storyboard",
+    description:
+      "Break a product demo into short LTX Video shots, lock a reference still, and edit the clips under one voiceover.",
+    excerpt:
+      "A shot list for LTX Video product demos: one still, short clips, and an edit that carries the runtime.",
+    category: "AI Video",
+    date: "2026-10-11",
+    readingMinutes: 8,
+    featured: true,
+    author: "CodeAndBuild Team",
+    coverImage: "/images/ltx-video-product-demo.jpg",
+    tags: ["LTX Video", "Storyboard", "Product", "Editing"],
+    content: [
+      {
+        type: "paragraph",
+        text: "LTX Video is a short-clip model. It is good at one motion on a picture you already like, and it is a poor place to invent a two-minute commercial in a single prompt. A product demo that feels finished is an edit. You storyboard six to ten shots, generate a still for each, animate the shots that need motion, and let the voiceover cover the seconds between them. The model never has to remember the whole script.",
+      },
+      {
+        type: "paragraph",
+        text: "This workflow is for a physical product on a table: a bottle, a device, a book. Faces are harder, and a spinning logo with tiny type will smear. If the product name must be readable, composite the real logo in an editor after the generation. Asking the model to render the wordmark is how you get a label that almost says the brand.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "board",
+        text: "Storyboard before you generate",
+      },
+      {
+        type: "paragraph",
+        text: "Write the demo as shots a camera could actually make. Each shot gets a duration, a single move, and the line of voiceover it sits under. If you cannot describe the move in one sentence, split the shot. LTX will invent extra motion when the prompt is a list of events.",
+      },
+      {
+        type: "table",
+        headers: ["Shot", "Seconds", "Move", "Voiceover job"],
+        rows: [
+          ["Wide table", "4", "Slow push in", "Name the product"],
+          ["Hero still", "5", "Hold, tiny drift", "Say the one benefit"],
+          ["Hand enters", "4", "Hand places the object", "Show the action"],
+          ["Detail", "4", "Lateral slide", "Point at the part that matters"],
+          ["Wide again", "4", "Pull back", "Say the next step"],
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "still",
+        text: "Lock one lighting setup",
+      },
+      {
+        type: "paragraph",
+        text: "Generate the hero still first and reuse its lighting words in every later prompt: soft window light from the left, gray table, 50mm, shallow depth of field. Change the camera, not the room. A demo falls apart when shot three is noon daylight and shot four is a neon studio. The product should be the same object. Put it in the still. Do not ask the video model to redesign it.",
+      },
+      {
+        type: "code",
+        language: "text",
+        filename: "shot-prompt.txt",
+        code: "4 second product shot, 24 fps, 16:9. Use the reference still of a matte black device on a gray table, soft window light from the left. One move only: a slow push in. The device stays sharp, the background falls off, no new objects, no text, no logos.\n",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "generate",
+        text: "Generate, then throw most of it away",
+      },
+      {
+        type: "paragraph",
+        text: "Render two or three takes of each shot. Keep the take where the product shape holds for the whole clip. Warp on the last frames is normal. Cut before it. A 2 second usable piece is better than a 6 second clip you have to apologize for. Do not upscale a broken shape and hope the brand will not notice. The silhouette is the product.",
+      },
+      {
+        type: "list",
+        ordered: true,
+        items: [
+          "Export stills at 16:9 so the video model is not inventing the crop.",
+          "Name files shot-03-take-2.mp4. You will re-open the edit next week.",
+          "Drop takes on a timeline and mute them. The voiceover decides the cut.",
+          "Add the real logo and captions in the editor, not in the model.",
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "edit",
+        text: "Edit for the sentence",
+      },
+      {
+        type: "paragraph",
+        text: "Record the voiceover before you fall in love with a clip. A 45 second demo is about 110 to 130 words at a calm pace. If the script is 300 words, you do not have a 45 second demo. Lay the voice down, then place shots under the nouns. When the narrator says \"the dial,\" the detail shot should already be on screen. When the narrator is between nouns, hold the hero still.",
+      },
+      {
+        type: "paragraph",
+        text: "Music under a product demo should be quiet enough that the click of the object, if you recorded one, still reads. Generated clips often have no useful sound. Plan on silence plus voice plus a restrained bed. Label the description as generated footage of a product, and do not present a synthetic hand as a customer's hand.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "limits-ltx",
+        text: "Limits to plan around",
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          "Pros: a locked still keeps the product recognizable across shots.",
+          "Cons: small type, screens, and transparent glass still melt.",
+          "Pros: short takes are cheap to retry compared with a full commercial.",
+          "Cons: a single 30 second generation will not follow a five-beat script.",
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "screens",
+        text: "Screens and labels are a composite",
+      },
+      {
+        type: "paragraph",
+        text: "If the product is a phone or a device with a UI, do not ask LTX to invent the interface. Record or design the real screen, and track it onto the generated device in the editor, or shoot the screen as a separate still and cut to it. Generated UI almost spells a real word and then does not, and viewers notice text before they notice lighting. The same rule covers serial numbers and regulatory marks. Leave a clean blank on the model and add the real mark in post if the law or the brand requires it. A demo that must be accurate is a demo that uses the real pixels for anything a customer would read. The model is there for the camera move and the material, not for the typography.",
+      },
+      {
+        type: "note",
+        title: "Edit, not one file",
+        text: "This page is the shot plan. The finished demo is the timeline you export after the usable takes are cut under the voiceover.",
+      },
+    ],
+  },
+  {
+    slug: "google-flow-scene-continuity",
+    title: "Keep a Character Consistent Across Google Flow Scenes",
+    description:
+      "Use a reference still, short scenes, and matching prompts so a Google Flow sequence looks like one film.",
+    excerpt:
+      "A continuity workflow for Google Flow: one reference look, short scenes, and prompts that repeat the details that matter.",
+    category: "AI Video",
+    date: "2026-10-11",
+    readingMinutes: 8,
+    featured: true,
+    author: "CodeAndBuild Team",
+    coverImage: "/images/google-flow-scene-board.jpg",
+    tags: ["Google Flow", "Video", "Continuity", "Story"],
+    content: [
+      {
+        type: "paragraph",
+        text: "Google Flow is a scene editor on top of video generation. It will happily give you a beautiful second shot of a different person in a different coat. Continuity is your job. You pick the look once, you feed that still back in as the reference, and you write prompts that repeat the details a viewer uses to recognize someone: coat color, hair, time of day, and the room. You do not ask the model to invent a new lead in every scene.",
+      },
+      {
+        type: "paragraph",
+        text: "Treat Flow as a generator of shots, not of a finished 15 minute film. Build the story in scenes of a few seconds, extend only when the last frames are still the same person, and cut in an editor when the face drifts. This guide is for adult characters in ordinary clothes. Do not upload a real person's photo to star as themselves unless you have the right to do that, and do not aim the tool at a minor.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "bible",
+        text: "Write a one-page look bible",
+      },
+      {
+        type: "paragraph",
+        text: "Before the first generation, write five lines you will paste into every prompt. Who is in the frame, what they wear, where they are, what the light is, and what the camera is not allowed to do. Pin those lines. A look bible that lives in your head will change by scene three because you got bored of the coat.",
+      },
+      {
+        type: "code",
+        language: "text",
+        filename: "look-bible.txt",
+        code: "One adult in a camel wool coat, dark hair tied back, late twenties. Rainy city sidewalk at blue hour, warm shop light on the face, cool street behind. Camera stays at eye level. No extra people, no text, no logos. Match the reference still.\n",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "reference",
+        text: "Generate the reference, then stop redesigning",
+      },
+      {
+        type: "paragraph",
+        text: "Spend your retries on the still. When the coat, the face, and the street feel like the film, save that frame and mark it as the only reference. Later scenes start from that image or from the last good frame of the previous clip. A fresh text-only prompt for scene two is how you recast the movie by accident.",
+      },
+      {
+        type: "list",
+        ordered: true,
+        items: [
+          "Scene 1 is the reference. She steps into the shop light and stops.",
+          "Scene 2 starts on the last good frame. She turns her head, nothing else moves.",
+          "Scene 3 is the same coat from across the street. If the face softens, cut away to the street.",
+          "Scene 4 returns to the reference framing so the ending matches the opening.",
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "extend",
+        text: "Extend only while the identity holds",
+      },
+      {
+        type: "paragraph",
+        text: "Flow can extend a clip. Use that when the motion is continuous and the face still matches. Stop the moment the jaw, the coat, or the street layout changes. Those frames are not \"almost.\" They are a different shot, and cutting them in teaches the viewer not to trust the person they are watching. It is faster to generate a new four-second shot from the reference than to repair a drifted extend in the middle.",
+      },
+      {
+        type: "table",
+        headers: ["Keep", "Cut away", "Why"],
+        rows: [
+          ["Same coat and hair", "A new jacket", "The coat is the costume"],
+          ["One camera move", "A second move mid-clip", "Two moves read as a jump cut inside the shot"],
+          ["Eye-level", "A sudden aerial", "The film's grammar changes"],
+          ["Empty sidewalk", "A crowd that appears", "New faces steal the scene"],
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "prompt-delta",
+        text: "Change one thing per scene",
+      },
+      {
+        type: "paragraph",
+        text: "The prompt delta is the only new sentence. \"She looks down at a paper cup\" is a delta. Rewriting the weather, the coat, and the lens in the same prompt is a new film. Paste the bible, then add the delta, then repeat \"match the reference still.\" If a scene needs a new location, generate a new reference for that location and accept that you are starting a new look. Do not pretend one still can anchor a kitchen and a rooftop.",
+      },
+      {
+        type: "paragraph",
+        text: "Edit in order of the script, not in order of the generations you liked. A gorgeous unused clip is how runtimes explode. Write the voiceover, drop the clips under the lines they illustrate, and export. In the description, say the scenes are generated. Viewers can enjoy a generated film. They should not be told a generated adult is a real documentary subject.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "flow-limits",
+        text: "What this workflow is for",
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          "Pros: a reference still plus a look bible keeps a short sequence recognizable.",
+          "Cons: long extends still drift, especially around hands and profile views.",
+          "Pros: cutting back to the master shot hides a weak scene.",
+          "Cons: Flow will not hold a paragraph of dialogue in sync. Put speech in the voiceover or record it.",
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "sound",
+        text: "Plan sound outside the scene",
+      },
+      {
+        type: "paragraph",
+        text: "Flow scenes are pictures. Footsteps, rain, and a line of dialogue will not arrive in sync just because the prompt mentioned them. Record or generate the voiceover as its own track, and cut the picture to it. Ambient rain can be a loop you control. If two scenes should feel like one walk, use the same ambient bed under both so a change in the generated noise does not announce the cut. When a scene has no usable motion, hold the reference still for the length of the sentence instead of extending a clip that has already changed her face. The audience follows the voice. The picture only has to not contradict it.",
+      },
+      {
+        type: "note",
+        title: "Product workflow",
+        text: "This is a scene plan for Google Flow, not a private API. Generate adults only, keep the reference still, and cut when the person changes.",
+      },
+    ],
+  },
+  {
+    slug: "elevenlabs-voiceover-nextjs",
+    title: "Generate a Tutorial Voiceover with the ElevenLabs API",
+    description:
+      "Call the ElevenLabs text-to-speech API from a Next.js route, save the audio, and keep the script editable.",
+    excerpt:
+      "A server route that turns a tutorial script into an ElevenLabs voiceover and stores the mp3.",
+    category: "AI Video",
+    date: "2026-10-11",
+    readingMinutes: 8,
+    featured: true,
+    author: "CodeAndBuild Team",
+    coverImage: "/images/elevenlabs-voiceover-desk.jpg",
+    tags: ["ElevenLabs", "Voice", "Next.js", "API"],
+    content: [
+      {
+        type: "paragraph",
+        text: "A tutorial video fails when the voice and the cut disagree. Generate the voiceover first, then edit pictures to the words. ElevenLabs will turn a script into speech from a route on your server. The API key stays in an environment variable. The browser sends the script id, not the key, and your server returns a file you stored.",
+      },
+      {
+        type: "paragraph",
+        text: "Write the script like a person talking, not like a blog introduction. Short sentences. One idea per line. Say the click before you say the reason. A 60 second tutorial is about 150 words. If you paste a 900 word article into the API you will get a nine minute narration and a video nobody finishes. Cut the script on paper first.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "script",
+        text: "A script you can re-read",
+      },
+      {
+        type: "paragraph",
+        text: "Keep the script in the repo next to the lesson, in a text file or a field in your CMS. You will regenerate line four without regenerating the whole course. Mark pauses with punctuation rather than with a forest of SSML until you need it. Proper names and version numbers should be written the way you want them said. \"Next.js\" and \"v16\" are easy to misread. Spell the awkward ones in the script.",
+      },
+      {
+        type: "code",
+        language: "text",
+        filename: "lesson-01.txt",
+        code: "Open the project folder. Start the dev server with npm run dev. When the page loads, click Guides. We are looking at the article layout, not the homepage. Pause on the title. That title is the headline search engines will show.\n",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "request",
+        text: "Request the audio on the server",
+      },
+      {
+        type: "paragraph",
+        text: "POST to https://api.elevenlabs.io/v1/text-to-speech/{voice_id}. Send the xi-api-key header and a JSON body with the text and a model id. The response is audio, usually mpeg. Pick the voice id from your ElevenLabs account. A hardcoded id from a blog will not exist in your workspace. The model id eleven_multilingual_v2 is a common choice for English and several other languages. Check the current model list if a request says the model is unknown.",
+      },
+      {
+        type: "code",
+        language: "ts",
+        filename: "app/api/voiceover/route.ts",
+        code: "export async function POST(request: Request) {\n  const { text } = await request.json();\n  if (typeof text !== \"string\" || text.length < 20 || text.length > 4000) {\n    return Response.json({ error: \"Script length is out of range.\" }, { status: 400 });\n  }\n\n  const voiceId = process.env.ELEVENLABS_VOICE_ID;\n  const upstream = await fetch(\n    \"https://api.elevenlabs.io/v1/text-to-speech/\" + voiceId,\n    {\n      method: \"POST\",\n      headers: {\n        \"xi-api-key\": process.env.ELEVENLABS_API_KEY ?? \"\",\n        \"Content-Type\": \"application/json\",\n        Accept: \"audio/mpeg\",\n      },\n      body: JSON.stringify({\n        text,\n        model_id: \"eleven_multilingual_v2\",\n      }),\n    },\n  );\n\n  if (!upstream.ok) {\n    return Response.json({ error: \"Voice request failed.\" }, { status: 502 });\n  }\n\n  const audio = await upstream.arrayBuffer();\n  return new Response(audio, {\n    headers: { \"Content-Type\": \"audio/mpeg\" },\n  });\n}\n",
+      },
+      {
+        type: "paragraph",
+        text: "That route is the shape, not a public endpoint to deploy unchanged. Add authentication before it can spend your quota. Cap the text length. Do not log the script if it contains unpublished customer data, and never log the API key. Save the mp3 beside the lesson so the next page view does not call the API again.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "edit-voice",
+        text: "Edit the take like a recording",
+      },
+      {
+        type: "steps",
+        items: [
+          {
+            title: "Listen once without pictures",
+            text: "If a sentence is confusing as audio, it will not become clear with B-roll. Rewrite and regenerate that sentence.",
+          },
+          {
+            title: "Split on paragraphs",
+            text: "Generate the lesson in chunks of one paragraph. A mistake at the end should not force a new take of the opening.",
+          },
+          {
+            title: "Match loudness",
+            text: "Normalize chunks so paragraph two is not quieter than paragraph one. The listener hears the seam even when you do not.",
+          },
+          {
+            title: "Then place pictures",
+            text: "Drop the audio on the timeline first. Cut stills and clips to the nouns. Do not stretch a bad clip to fill a long sentence.",
+          },
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "rights",
+        text: "Voice, consent, and labels",
+      },
+      {
+        type: "paragraph",
+        text: "Use a stock voice from your account, or a voice you have the rights to clone. Cloning a coworker because their demo sounded friendly is not a shortcut. Tell the viewer the narration is synthetic if a reasonable person would assume it is a specific human. For a faceless tutorial, a single line in the description is enough. For a channel that mixes real hosts and generated hosts, say which is which.",
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          "Pros: you can revise a sentence without booking a booth.",
+          "Cons: a regenerated paragraph can change pacing and force an edit.",
+          "Pros: one voice stays consistent across a course.",
+          "Cons: a key in client code will be copied, and the bill will follow.",
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "settings",
+        text: "Stability and speed are a choice",
+      },
+      {
+        type: "paragraph",
+        text: "Voice settings change the take as much as the script does. A high stability setting sounds even and is easier to edit into a course. A lower setting sounds more performed and is harder to match when you regenerate one sentence. Pick a setting, write it next to the voice id, and keep it for the whole lesson. Speaking rate should stay close to a calm human. If you speed the file up in the editor to fit a shot, you will hear it. Shorten the sentence instead. Store the settings with the mp3 so a revision six weeks later does not arrive in a different voice. Quota is part of the design too: generating the full course on every page view will surprise you on the invoice. Generate once, commit or upload the audio, and treat the API as a studio, not as a CDN.",
+      },
+      {
+        type: "note",
+        title: "Server only",
+        text: "ELEVENLABS_API_KEY and ELEVENLABS_VOICE_ID are names for your environment. This blog does not call ElevenLabs. Confirm the model id in the current ElevenLabs docs.",
+      },
+    ],
+  },
+];
