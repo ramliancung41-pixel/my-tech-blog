@@ -4,13 +4,13 @@ import { JsonLd } from "@/components/JsonLd";
 import { absoluteUrl, site } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Services | Custom Websites & AI Tools",
+  title: { absolute: "Services | CodeAndBuild" },
   description:
     "Hire CodeAndBuild for AdSense-ready Next.js blogs, interactive utility sites, and custom AI apps with Gemini, automation, and low running costs.",
   alternates: { canonical: "/services" },
   openGraph: {
     type: "website",
-    title: "Services | Custom Websites & AI Tools",
+    title: "Services | CodeAndBuild",
     description:
       "Hire CodeAndBuild for AdSense-ready Next.js blogs, interactive utility sites, and custom AI apps with Gemini, automation, and low running costs.",
     url: "/services",
