@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { canOptimizeWithNextImage } from "@/lib/images";
 
 type PostImageProps = {
   src: string;
@@ -8,7 +9,7 @@ type PostImageProps = {
   className?: string;
 };
 
-/** Server-only next/image wrapper for article and card media (no client JS). */
+/** Server-only image wrapper. Uses next/image when allowed; plain img for other https URLs. */
 export function PostImage({
   src,
   alt,
@@ -16,6 +17,19 @@ export function PostImage({
   priority = false,
   className = "object-cover",
 }: PostImageProps) {
+  if (!canOptimizeWithNextImage(src)) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={src}
+        alt={alt}
+        loading={priority ? "eager" : "lazy"}
+        decoding="async"
+        className={`absolute inset-0 h-full w-full ${className}`}
+      />
+    );
+  }
+
   return (
     <Image
       src={src}

@@ -1,5 +1,8 @@
 import { randomBytes } from "node:crypto";
+import { mkdir, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import { unstable_cache } from "next/cache";
+import { isAllowedImageSrc } from "./images";
 import { countWords, markdownToBlocks } from "./markdown";
 import type { Post } from "./posts";
 import { getRedis } from "./views";
@@ -62,16 +65,29 @@ const EXTENSIONS: Record<string, string> = {
   "image/gif": "gif",
 };
 
-export async function uploadImage(file: File) {
-  const redis = getRedis();
-  if (!redis) throw new Error("Image storage is not connected");
-  const ext = EXTENSIONS[file.type] ?? "jpg";
-  const id = `${randomBytes(9).toString("base64url")}.${ext}`;
-  const data = Buffer.from(await file.arrayBuffer()).toString("base64");
-  await redis.set(`${MEDIA_PREFIX}${id}`, { type: file.type || "image/jpeg", data });
-  return `/media/${id}`;
+/**
+ * Saves an image under public/images/blog for git-committed static hosting.
+ * Disabled on Vercel (read-only filesystem) — paste an https URL there instead.
+ * Never uses Vercel Blob put/list/head.
+ */
+export async function saveLocalBlogImage(file: File) {
+  if (process.env.VERCEL) {
+    throw new Error(
+      "File uploads are disabled on Vercel. Paste an https image URL, or commit a file under /public/images/blog/.",
+    );
+  }
+
+  const ext = EXTENSIONS[file.type];
+  if (!ext) throw new Error("Use a JPG, PNG, WebP, or GIF.");
+
+  const id = `${Date.now().toString(36)}-${randomBytes(4).toString("hex")}.${ext}`;
+  const dir = join(process.cwd(), "public", "images", "blog");
+  await mkdir(dir, { recursive: true });
+  await writeFile(join(dir, id), Buffer.from(await file.arrayBuffer()));
+  return `/images/blog/${id}`;
 }
 
+/** Legacy Redis media reads only — no list/head Blob ops. */
 export async function readMedia(id: string) {
   const redis = getRedis();
   if (!redis || !/^[\w-]+\.(jpg|png|webp|gif)$/.test(id)) return null;
@@ -80,6 +96,7 @@ export async function readMedia(id: string) {
 }
 
 export function adminPostToPost(post: AdminPost): Post {
+  const cover = post.coverImage.trim();
   return {
     slug: post.slug,
     title: post.title,
@@ -91,7 +108,7 @@ export function adminPostToPost(post: AdminPost): Post {
     featured: true,
     tags: post.tags,
     author: post.author,
-    coverImage: post.coverImage || undefined,
+    coverImage: cover && isAllowedImageSrc(cover) ? cover : undefined,
     content: markdownToBlocks(post.markdown),
   };
 }

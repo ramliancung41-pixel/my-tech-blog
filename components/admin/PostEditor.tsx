@@ -62,6 +62,7 @@ export function PostEditor({ initial }: { initial?: AdminPost }) {
   const [slugEdited, setSlugEdited] = useState(Boolean(initial));
   const [description, setDescription] = useState(initial?.description ?? "");
   const [coverImage, setCoverImage] = useState(initial?.coverImage ?? "");
+  const [bodyImageUrl, setBodyImageUrl] = useState("");
   const [markdown, setMarkdown] = useState(initial?.markdown ?? STARTER);
   const [tab, setTab] = useState<"write" | "preview">("write");
   const [uploading, setUploading] = useState<"" | "cover" | "body">("");
@@ -88,6 +89,21 @@ export function PostEditor({ initial }: { initial?: AdminPost }) {
     });
   }
 
+  function insertBodyImageFromUrl() {
+    const url = bodyImageUrl.trim();
+    if (!url) {
+      setUploadError("Paste an https image URL or a path like /images/blog/photo.jpg.");
+      return;
+    }
+    if (!/^https:\/\//i.test(url) && !url.startsWith("/images/")) {
+      setUploadError("Use an https:// URL or a /images/... path. Vercel Blob uploads are disabled.");
+      return;
+    }
+    setUploadError("");
+    insert(`\n![Describe the image](${url} "Caption under the image")\n`);
+    setBodyImageUrl("");
+  }
+
   async function upload(event: ChangeEvent<HTMLInputElement>, target: "cover" | "body") {
     const file = event.target.files?.[0];
     event.target.value = "";
@@ -99,7 +115,7 @@ export function PostEditor({ initial }: { initial?: AdminPost }) {
     const result = await uploadImageAction(data);
     setUploading("");
     if (!result.url) {
-      setUploadError(result.error ?? "Upload failed.");
+      setUploadError(result.error ?? "Could not save the image. Paste an https URL instead.");
       return;
     }
     if (target === "cover") setCoverImage(result.url);
@@ -227,13 +243,16 @@ export function PostEditor({ initial }: { initial?: AdminPost }) {
                   <button type="button" className={smallButton} onClick={() => insert("\n> **Tip**: ", "\n", "A helpful tip")}>
                     Tip box
                   </button>
+                  <button type="button" className={smallButton} onClick={insertBodyImageFromUrl}>
+                    Insert image URL
+                  </button>
                   <button
                     type="button"
                     className={smallButton}
                     disabled={uploading !== ""}
                     onClick={() => bodyImageRef.current?.click()}
                   >
-                    {uploading === "body" ? "Uploading…" : "Image"}
+                    {uploading === "body" ? "Saving…" : "Local file"}
                   </button>
                   <input
                     ref={bodyImageRef}
@@ -243,9 +262,18 @@ export function PostEditor({ initial }: { initial?: AdminPost }) {
                     onChange={(event) => upload(event, "body")}
                   />
                 </div>
+                <label className="mt-3 block text-xs font-medium text-muted">
+                  Body image URL
+                  <input
+                    value={bodyImageUrl}
+                    onChange={(event) => setBodyImageUrl(event.target.value)}
+                    placeholder="https://images.unsplash.com/... or /images/blog/photo.jpg"
+                    className={`${field} font-mono text-xs`}
+                  />
+                </label>
                 <p className="mt-2 text-xs leading-5 text-muted">
-                  Paste code straight in: it becomes a code box with a Copy button. A line like “JavaScript” right above
-                  the code sets its label. Check with Preview before you publish.
+                  Prefer pasted https URLs or paths under <code className="text-foreground">/images/blog/</code>. Local
+                  file save only works in local development (writes into public/images/blog). Vercel Blob is not used.
                 </p>
                 <textarea
                   ref={textareaRef}
@@ -275,18 +303,34 @@ export function PostEditor({ initial }: { initial?: AdminPost }) {
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={coverImage} alt="" className="h-full w-full object-cover" />
               ) : (
-                <div className="flex h-full items-center justify-center text-xs text-muted">16:9 image, under 4 MB</div>
+                <div className="flex h-full items-center justify-center px-4 text-center text-xs text-muted">
+                  Paste an https URL or /images/blog/… path
+                </div>
               )}
             </div>
-            <label className={`${smallButton} mt-2 inline-block cursor-pointer`}>
-              {uploading === "cover" ? "Uploading…" : coverImage ? "Change cover" : "Upload cover"}
-              <input type="file" accept="image/*" className="hidden" onChange={(event) => upload(event, "cover")} />
+            <label className={`${label} mt-3`}>
+              Cover image URL
+              <input
+                value={coverImage}
+                onChange={(event) => setCoverImage(event.target.value)}
+                placeholder="https://images.unsplash.com/... or /images/blog/cover.jpg"
+                className={`${field} font-mono text-xs`}
+              />
             </label>
-            {coverImage ? (
-              <button type="button" className={`${smallButton} ml-2`} onClick={() => setCoverImage("")}>
-                Remove
-              </button>
-            ) : null}
+            <div className="mt-2 flex flex-wrap gap-2">
+              <label className={`${smallButton} inline-block cursor-pointer`}>
+                {uploading === "cover" ? "Saving…" : "Local file (dev)"}
+                <input type="file" accept="image/*" className="hidden" onChange={(event) => upload(event, "cover")} />
+              </label>
+              {coverImage ? (
+                <button type="button" className={smallButton} onClick={() => setCoverImage("")}>
+                  Remove
+                </button>
+              ) : null}
+            </div>
+            <p className="mt-2 text-xs leading-5 text-muted">
+              Production: paste Unsplash/Supabase/static URLs. No Vercel Blob put/list/head calls.
+            </p>
           </div>
 
           <label className={label}>
