@@ -1,8 +1,10 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { CopyCodeButton } from "@/components/CopyCodeButton";
-import { CoverImage } from "@/components/CoverImage";
+import { LiteYouTube } from "@/components/LiteYouTube";
+import { PostImage } from "@/components/PostImage";
 import type { PostBlock } from "@/lib/posts";
+import { extractYoutubeId } from "@/lib/youtube";
 
 const CODE_KEYWORDS = new Set([
   "const",
@@ -262,13 +264,43 @@ export function ArticleBody({ blocks }: { blocks: PostBlock[] }) {
                 </table>
               </div>
             );
-          case "figure":
+          case "figure": {
+            const youtubeId = extractYoutubeId(block.src);
+            if (youtubeId) {
+              return (
+                <figure key={key} className="mt-6">
+                  <div className="relative aspect-video overflow-hidden rounded-2xl border border-border bg-black">
+                    <LiteYouTube id={youtubeId} title={block.alt || block.caption} />
+                  </div>
+                  {block.caption ? (
+                    <figcaption className="mt-2 text-sm leading-6 text-muted">{block.caption}</figcaption>
+                  ) : null}
+                </figure>
+              );
+            }
+
             return (
               <figure key={key} className="mt-6">
                 <div className="relative aspect-[16/9] overflow-hidden rounded-2xl border border-border">
-                  <CoverImage src={block.src} alt={block.alt} sizes="(min-width: 1024px) 42rem, 100vw" />
+                  <PostImage
+                    src={block.src}
+                    alt={block.alt}
+                    sizes="(min-width: 1024px) 42rem, 100vw"
+                  />
                 </div>
                 <figcaption className="mt-2 text-sm leading-6 text-muted">{block.caption}</figcaption>
+              </figure>
+            );
+          }
+          case "youtube":
+            return (
+              <figure key={key} className="mt-6">
+                <div className="relative aspect-video overflow-hidden rounded-2xl border border-border bg-black">
+                  <LiteYouTube id={block.id} title={block.title} />
+                </div>
+                {block.title ? (
+                  <figcaption className="mt-2 text-sm leading-6 text-muted">{block.title}</figcaption>
+                ) : null}
               </figure>
             );
           case "steps":

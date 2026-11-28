@@ -1,4 +1,5 @@
 import type { PostBlock } from "./posts";
+import { extractYoutubeId } from "./youtube";
 
 export function slugify(text: string) {
   return text
@@ -221,7 +222,24 @@ export function markdownToBlocks(markdown: string): PostBlock[] {
     const image = trimmed.match(/^!\[([^\]]*)\]\((\S+?)(?:\s+"([^"]*)")?\)$/);
     if (image) {
       flushParagraph();
-      blocks.push({ type: "figure", src: image[2], alt: image[1], caption: image[3] || image[1] });
+      const youtubeId = extractYoutubeId(image[2]);
+      if (youtubeId) {
+        blocks.push({
+          type: "youtube",
+          id: youtubeId,
+          title: image[3] || image[1] || "YouTube video",
+        });
+      } else {
+        blocks.push({ type: "figure", src: image[2], alt: image[1], caption: image[3] || image[1] });
+      }
+      i++;
+      continue;
+    }
+
+    const bareYoutube = extractYoutubeId(trimmed);
+    if (bareYoutube && paragraph.length === 0) {
+      flushParagraph();
+      blocks.push({ type: "youtube", id: bareYoutube, title: "YouTube video" });
       i++;
       continue;
     }

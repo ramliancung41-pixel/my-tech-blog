@@ -25,8 +25,10 @@ export async function generateStaticParams() {
   return (await getPosts()).map((post) => ({ slug: post.slug }));
 }
 
+/** Pre-render every known guide at build time for Vercel edge cache. */
+export const dynamic = "force-static";
 export const dynamicParams = true;
-export const revalidate = 300;
+export const revalidate = false;
 
 export async function generateMetadata({ params }: BlogPageProps): Promise<Metadata> {
   const { slug } = await params;

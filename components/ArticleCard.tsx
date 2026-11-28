@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CoverImage } from "@/components/CoverImage";
+import { PostImage } from "@/components/PostImage";
 import { formatDate } from "@/lib/format";
 import type { Post } from "@/lib/posts";
 
@@ -14,10 +14,10 @@ export function ArticleCard({
   const tags = [post.category, ...post.tags.filter((tag) => tag !== post.category)].slice(0, 3);
 
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card/80 transition duration-300 hover:border-accent/50 hover:shadow-[0_0_40px_-16px_rgba(125,211,252,0.55)] motion-safe:hover:-translate-y-0.5 has-[:focus-visible]:border-accent has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card/80 transition-colors hover:border-accent/50 has-[:focus-visible]:border-accent has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent">
       {post.coverImage ? (
         <div className="relative aspect-[16/9] border-b border-border">
-          <CoverImage
+          <PostImage
             src={post.coverImage}
             alt={post.coverAlt ?? post.title}
             sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
@@ -36,10 +36,7 @@ export function ArticleCard({
           ))}
         </div>
         <Heading className="mt-4 text-xl font-semibold tracking-tight text-foreground">
-          <Link
-            href={`/blog/${post.slug}`}
-            className="outline-none after:absolute after:inset-0"
-          >
+          <Link href={`/blog/${post.slug}`} className="outline-none after:absolute after:inset-0">
             {post.title}
           </Link>
         </Heading>

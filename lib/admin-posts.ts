@@ -34,7 +34,8 @@ export async function readAdminPosts(): Promise<AdminPost[]> {
 }
 
 export const listAdminPosts = unstable_cache(readAdminPosts, [POSTS_KEY], {
-  revalidate: 300,
+  // Tag-only: stay static at the edge until admin publish calls updateTag.
+  revalidate: false,
   tags: [ADMIN_POSTS_TAG],
 });
 

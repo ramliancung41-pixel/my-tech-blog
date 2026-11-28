@@ -15,6 +15,7 @@ function Watermark() {
   );
 }
 
+/** Hero cover with optional lightbox. Prefer PostImage on cards to avoid client JS. */
 export function CoverImage({
   src,
   alt,
@@ -53,7 +54,16 @@ export function CoverImage({
         className="absolute inset-0 z-10 cursor-zoom-in outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         aria-label={alt ? `View larger image: ${alt}` : "View larger image"}
       >
-        <Image src={src} alt={alt} fill sizes={sizes} priority={priority} className="object-cover" />
+        <Image
+          src={src}
+          alt={alt}
+          fill
+          sizes={sizes}
+          priority={priority}
+          loading={priority ? undefined : "lazy"}
+          decoding="async"
+          className="object-cover"
+        />
         <Watermark />
       </button>
       {open && typeof document !== "undefined"
@@ -76,13 +86,13 @@ export function CoverImage({
               >
                 Close
               </button>
-              <div className="relative w-fit max-w-full">
-                {/* The preview uses the photo's own box so the watermark sits on the image. */}
+              <div className="relative w-fit max-w-full" onClick={(event) => event.stopPropagation()}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={src}
                   alt={alt}
                   className="max-h-[85vh] max-w-[92vw] rounded-lg object-contain"
+                  decoding="async"
                 />
                 <Watermark />
               </div>

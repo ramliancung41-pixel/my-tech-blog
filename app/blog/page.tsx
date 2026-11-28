@@ -20,7 +20,8 @@ export const metadata: Metadata = {
   },
 };
 
-export const revalidate = 300;
+export const dynamic = "force-static";
+export const revalidate = false;
 
 export default async function BlogIndexPage() {
   const posts = await getPosts();

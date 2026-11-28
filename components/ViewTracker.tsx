@@ -11,10 +11,18 @@ export function ViewTracker({ slug }: { slug: string }) {
     } catch {
       // Private browsing can block storage; counting this view once is still fine.
     }
+
+    const body = JSON.stringify({ slug });
+    if (typeof navigator.sendBeacon === "function") {
+      const blob = new Blob([body], { type: "application/json" });
+      navigator.sendBeacon("/api/views", blob);
+      return;
+    }
+
     fetch("/api/views", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ slug }),
+      body,
       keepalive: true,
     }).catch(() => {});
   }, [slug]);

@@ -4,7 +4,7 @@ import { createOgImage, loadPublicImage, ogContentType, ogSize } from "@/lib/og"
 export const alt = "CodeAndBuild guide";
 export const size = ogSize;
 export const contentType = ogContentType;
-export const revalidate = 300;
+export const dynamic = "force-static";
 
 export async function generateStaticParams() {
   return (await getPosts()).map((post) => ({ slug: post.slug }));

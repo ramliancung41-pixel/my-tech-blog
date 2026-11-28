@@ -16,7 +16,8 @@ export type PostBlock =
   | { type: "note"; title: string; text: string }
   | { type: "steps"; items: { title: string; text: string }[] }
   | { type: "table"; headers: string[]; rows: string[][] }
-  | { type: "figure"; src: string; alt: string; caption: string };
+  | { type: "figure"; src: string; alt: string; caption: string }
+  | { type: "youtube"; id: string; title: string };
 
 export type Post = {
   slug: string;

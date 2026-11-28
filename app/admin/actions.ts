@@ -102,6 +102,11 @@ export async function savePost(_: FormResult, formData: FormData): Promise<FormR
   }
 
   updateTag(ADMIN_POSTS_TAG);
+  revalidatePath(`/blog/${slug}`);
+  if (originalSlug && originalSlug !== slug) revalidatePath(`/blog/${originalSlug}`);
+  revalidatePath("/blog");
+  revalidatePath("/");
+  revalidatePath("/sitemap.xml");
   revalidatePath("/", "layout");
   return { slug };
 }
@@ -112,6 +117,10 @@ export async function deletePost(formData: FormData) {
   if (slug) {
     await deleteAdminPost(slug);
     updateTag(ADMIN_POSTS_TAG);
+    revalidatePath(`/blog/${slug}`);
+    revalidatePath("/blog");
+    revalidatePath("/");
+    revalidatePath("/sitemap.xml");
     revalidatePath("/", "layout");
   }
   redirect("/admin");

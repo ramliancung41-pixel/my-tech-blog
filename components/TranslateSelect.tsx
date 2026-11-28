@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
 
 const languages = [
   { code: "en", label: "English" },
@@ -27,6 +27,7 @@ const languages = [
 type LanguageCode = (typeof languages)[number]["code"];
 
 const listeners = new Set<() => void>();
+let scriptPromise: Promise<void> | null = null;
 
 function readLanguage(): LanguageCode {
   if (typeof document === "undefined") return "en";
@@ -115,6 +116,37 @@ function initTranslate() {
   );
 }
 
+function loadTranslateScript() {
+  if (typeof window === "undefined") return Promise.resolve();
+  if (document.querySelector(".goog-te-combo")) return Promise.resolve();
+  if (scriptPromise) return scriptPromise;
+
+  scriptPromise = new Promise<void>((resolve) => {
+    window.googleTranslateElementInit = () => {
+      initTranslate();
+      resolve();
+    };
+
+    const existing = document.querySelector<HTMLScriptElement>("script[data-google-translate]");
+    if (existing) {
+      if (window.google?.translate) {
+        initTranslate();
+        resolve();
+      }
+      return;
+    }
+
+    const script = document.createElement("script");
+    script.src = "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
+    script.async = true;
+    script.dataset.googleTranslate = "true";
+    script.onerror = () => resolve();
+    document.body.appendChild(script);
+  });
+
+  return scriptPromise;
+}
+
 declare global {
   interface Window {
     googleTranslateElementInit?: () => void;
@@ -129,33 +161,32 @@ declare global {
 export function TranslateSelect() {
   const pathname = usePathname();
   const language = useSyncExternalStore(subscribe, readLanguage, () => "en" as const);
+  const warmed = useRef(false);
 
-  useEffect(() => {
-    window.googleTranslateElementInit = initTranslate;
-    if (!document.querySelector("script[data-google-translate]")) {
-      const script = document.createElement("script");
-      script.src = "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
-      script.async = true;
-      script.dataset.googleTranslate = "true";
-      document.body.appendChild(script);
-    } else {
-      initTranslate();
-    }
+  const ensureScript = useCallback(async () => {
+    warmed.current = true;
+    await loadTranslateScript();
   }, []);
 
   useEffect(() => {
     if (language === "en") return;
-    const timer = window.setTimeout(() => applyTranslation(language), 50);
-    return () => window.clearTimeout(timer);
-  }, [language, pathname]);
+    let cancelled = false;
+    void ensureScript().then(() => {
+      if (!cancelled) applyTranslation(language);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [language, pathname, ensureScript]);
 
-  function onChange(code: LanguageCode) {
+  async function onChange(code: LanguageCode) {
     if (code === "en") {
       restoreEnglish();
       return;
     }
     writeCookie(code);
     emit();
+    await ensureScript();
     applyTranslation(code);
   }
 
@@ -170,7 +201,10 @@ export function TranslateSelect() {
           id="site-language"
           value={language === "en" ? "" : language}
           translate="no"
-          onChange={(event) => onChange(event.target.value as LanguageCode)}
+          onFocus={() => {
+            if (!warmed.current) void ensureScript();
+          }}
+          onChange={(event) => void onChange(event.target.value as LanguageCode)}
           className="notranslate h-8 w-[8.5rem] appearance-none rounded-full border border-border bg-[#111827] pl-3 pr-7 text-xs text-white outline-none transition-colors hover:bg-[#1f2937] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:w-40"
         >
           <option value="" disabled hidden>
