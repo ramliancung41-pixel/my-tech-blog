@@ -14,6 +14,7 @@ export const site = {
 export const siteNav = [
   { href: "/", label: "Home" },
   { href: "/blog", label: "Blog" },
+  { href: "/services", label: "Services" },
   { href: "https://app.codeandbuild.tech/generator", label: "Cut45 Studio" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },

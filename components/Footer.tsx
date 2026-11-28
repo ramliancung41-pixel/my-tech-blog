@@ -27,6 +27,7 @@ const footerColumns = [
   {
     title: "Company",
     links: [
+      { href: "/services", label: "Services" },
       { href: "/about", label: "About" },
       { href: "/contact", label: "Contact" },
       { href: "/privacy-policy", label: "Privacy Policy" },
@@ -36,6 +37,7 @@ const footerColumns = [
 ];
 
 const legalLinks = [
+  { href: "/services", label: "Services" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
   { href: "/privacy-policy", label: "Privacy Policy" },
