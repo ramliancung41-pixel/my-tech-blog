@@ -42,8 +42,8 @@ export const topics: Topic[] = [
     name: "AI Video & Art",
     short: "Prompts, stills, and short films",
     description:
-      "Photoreal image prompts, character sheets, Fal.ai and LTX Video clips, voiceover, and edit plans for short films.",
-    categories: ["AI Art", "AI Video", "AI Trends"],
+      "Photoreal image prompts, character sheets, Fal.ai and LTX Video clips, voiceover, subtitles, and edit plans for short films.",
+    categories: ["AI Art", "AI Video", "AI Trends", "AI & Video Automation"],
   },
   {
     slug: "game-development",
