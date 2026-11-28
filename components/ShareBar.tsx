@@ -55,13 +55,13 @@ export function ShareBar({ url, title, image, label = "Share" }: ShareBarProps) 
   }
 
   const pill =
-    "rounded-full border border-border bg-foreground/5 px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-accent hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+    "rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-prose transition-colors hover:border-accent/50 hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
   return (
     <div className="flex flex-wrap items-center gap-2" aria-label={label} role="group">
       <span className="mr-1 font-mono text-xs uppercase tracking-wider text-muted">{label}</span>
       {canNativeShare ? (
-        <button type="button" onClick={nativeShare} className={`${pill} bg-accent/15 text-accent`}>
+        <button type="button" onClick={nativeShare} className={`${pill} border-accent/40 bg-accent/10 text-accent`}>
           Share…
         </button>
       ) : null}

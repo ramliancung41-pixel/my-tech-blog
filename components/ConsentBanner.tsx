@@ -47,19 +47,19 @@ export function ConsentBanner() {
   if (!visible) return null;
 
   const link =
-    "font-medium text-zinc-100 underline decoration-zinc-500 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent";
+    "font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-accent hover:decoration-accent";
 
   return (
     <div
       ref={barRef}
       role="region"
       aria-label="Cookie and terms notice"
-      className="fixed bottom-0 left-0 right-0 z-40 border-t border-zinc-800 bg-zinc-900/90 backdrop-blur-md"
+      className="fixed right-0 bottom-0 left-0 z-40 border-t border-border bg-[#08090D]/90 backdrop-blur-md"
     >
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-6">
-        <p className="text-sm leading-6 text-zinc-300">
-          We use cookies and updated terms to improve your experience. By continuing to use CodeAndBuild, you agree to
-          our{" "}
+        <p className="text-sm leading-6 text-muted">
+          We use cookies and updated terms to improve your experience. By continuing to use CodeAndBuild, you agree
+          to our{" "}
           <Link href="/terms" className={link}>
             Terms of Service
           </Link>{" "}
@@ -72,7 +72,7 @@ export function ConsentBanner() {
         <button
           type="button"
           onClick={accept}
-          className="shrink-0 self-start rounded-full bg-zinc-100 px-5 py-2 text-sm font-semibold text-zinc-950 transition hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:self-auto"
+          className="btn-primary shrink-0 self-start rounded-full px-5 py-2 text-sm font-semibold transition-opacity focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:self-auto"
         >
           Accept &amp; Close
         </button>

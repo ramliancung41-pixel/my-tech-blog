@@ -205,7 +205,7 @@ export function TranslateSelect() {
             if (!warmed.current) void ensureScript();
           }}
           onChange={(event) => void onChange(event.target.value as LanguageCode)}
-          className="notranslate h-8 w-[8.5rem] appearance-none rounded-full border border-border bg-[#111827] pl-3 pr-7 text-xs text-white outline-none transition-colors hover:bg-[#1f2937] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:w-40"
+          className="notranslate h-8 w-[8.5rem] appearance-none rounded-lg border border-border bg-card pl-3 pr-7 text-xs text-foreground outline-none transition-colors hover:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:w-40"
         >
           <option value="" disabled hidden>
             Select language

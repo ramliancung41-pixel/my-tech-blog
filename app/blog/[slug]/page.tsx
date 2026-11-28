@@ -132,19 +132,19 @@ export default async function BlogPostPage({ params }: BlogPageProps) {
     <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 lg:py-16">
       <JsonLd data={jsonLd} />
       <ViewTracker slug={post.slug} />
-      <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,42rem)_16rem]">
-        <article className="min-w-0">
+      <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,48rem)_1fr]">
+        <article className="mx-auto min-w-0 w-full max-w-3xl lg:mx-0">
           <header>
             <nav aria-label="Breadcrumb">
               <ol className="flex flex-wrap items-center gap-2 font-mono text-xs text-muted">
                 <li>
-                  <Link href="/" className="hover:text-foreground">
+                  <Link href="/" className="transition-colors hover:text-foreground">
                     Home
                   </Link>
                 </li>
                 <li aria-hidden="true">/</li>
                 <li>
-                  <Link href={`/topics/${topic.slug}`} className="hover:text-foreground">
+                  <Link href={`/topics/${topic.slug}`} className="transition-colors hover:text-foreground">
                     {topic.name}
                   </Link>
                 </li>
@@ -152,9 +152,7 @@ export default async function BlogPostPage({ params }: BlogPageProps) {
                 <li className="text-foreground">{post.category}</li>
               </ol>
             </nav>
-            <p className="mt-6 font-mono text-xs uppercase tracking-wider text-accent">
-              {post.category}
-            </p>
+            <p className="mt-6 font-mono text-xs uppercase tracking-wider text-accent">{post.category}</p>
             <h1 className="mt-3 text-4xl font-semibold tracking-tight text-foreground sm:text-5xl sm:leading-[1.1]">
               {post.title}
             </h1>
@@ -168,7 +166,7 @@ export default async function BlogPostPage({ params }: BlogPageProps) {
               {post.tags.map((tag) => (
                 <li
                   key={tag}
-                  className="rounded-full border border-border px-2.5 py-1 font-mono text-xs text-muted"
+                  className="rounded-full border border-border bg-card px-2.5 py-1 font-mono text-xs text-muted"
                 >
                   {tag}
                 </li>
@@ -183,27 +181,28 @@ export default async function BlogPostPage({ params }: BlogPageProps) {
                   src={post.coverImage}
                   alt={post.coverAlt ?? post.title}
                   priority
-                  sizes="(min-width: 1024px) 42rem, 100vw"
+                  sizes="(min-width: 1024px) 48rem, 100vw"
                 />
               </div>
             ) : null}
           </header>
           <MobileTableOfContents items={toc} />
           <ArticleBody blocks={post.content} />
-          <div className="mt-12 rounded-2xl border border-border bg-card p-6">
+          <div className="surface-card mt-14 rounded-2xl p-6">
             <p className="text-lg font-semibold tracking-tight text-foreground">
               Found this useful? Send it to someone building the same thing.
             </p>
             <p className="mt-2 text-sm leading-6 text-muted">
-              Sharing is the main way new readers find {site.name}. One click posts this guide with its cover image.
+              Sharing is the main way new readers find {site.name}. One click posts this guide with its cover
+              image.
             </p>
             <div className="mt-5">
               <ShareBar url={url} title={post.title} image={shareImage} label="Share this guide" />
             </div>
           </div>
         </article>
-        <aside className="hidden lg:block">
-          <div className="sticky top-24">
+        <aside className="hidden min-w-0 lg:block">
+          <div className="sticky top-24 rounded-2xl border border-border bg-card/50 p-5">
             <TableOfContents items={toc} />
           </div>
         </aside>
@@ -214,7 +213,7 @@ export default async function BlogPostPage({ params }: BlogPageProps) {
             <h2 className="text-xl font-semibold tracking-tight text-foreground">Read next</h2>
             <Link
               href={`/topics/${topic.slug}`}
-              className="text-sm font-medium text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent"
+              className="text-sm font-medium text-accent underline decoration-accent/40 underline-offset-4 transition-colors hover:decoration-accent"
             >
               All {topic.name} guides
             </Link>

@@ -138,25 +138,31 @@ function HeadingAnchor({ id, text }: { id: string; text: string }) {
 }
 
 export function ArticleBody({ blocks }: { blocks: PostBlock[] }) {
+  let seenH2 = false;
+
   return (
-    <div className="mt-8 min-w-0">
+    <div className="prose-readable mt-10 min-w-0">
       {blocks.map((block, index) => {
         const key = `${block.type}-${index}`;
 
         switch (block.type) {
           case "paragraph":
             return (
-              <p key={key} className="mt-4 text-base leading-7 text-prose first:mt-0">
+              <p key={key} className="mt-5 text-base text-prose first:mt-0">
                 <RichText text={block.text} />
               </p>
             );
           case "heading":
             if (block.level === 2) {
+              const divided = seenH2;
+              seenH2 = true;
               return (
                 <h2
                   key={key}
                   id={block.id}
-                  className="mt-12 scroll-mt-24 text-2xl font-semibold tracking-tight text-foreground"
+                  className={`scroll-mt-24 text-2xl font-semibold tracking-tight text-foreground ${
+                    divided ? "mt-14 border-t border-border pt-10" : "mt-12"
+                  }`}
                 >
                   <HeadingAnchor id={block.id} text={block.text} />
                 </h2>
@@ -167,7 +173,7 @@ export function ArticleBody({ blocks }: { blocks: PostBlock[] }) {
               <h3
                 key={key}
                 id={block.id}
-                className="mt-8 scroll-mt-24 text-xl font-semibold tracking-tight text-foreground"
+                className="mt-10 scroll-mt-24 text-xl font-semibold tracking-tight text-foreground"
               >
                 <HeadingAnchor id={block.id} text={block.text} />
               </h3>
@@ -177,7 +183,7 @@ export function ArticleBody({ blocks }: { blocks: PostBlock[] }) {
             return (
               <ListTag
                 key={key}
-                className={`mt-4 space-y-2 pl-5 text-base leading-7 text-prose ${
+                className={`mt-5 space-y-2.5 pl-5 text-base text-prose ${
                   block.ordered ? "list-decimal" : "list-disc"
                 }`}
               >
@@ -193,9 +199,9 @@ export function ArticleBody({ blocks }: { blocks: PostBlock[] }) {
             return (
               <figure
                 key={key}
-                className="mt-6 overflow-hidden rounded-xl border border-white/10 bg-code-bg"
+                className="mt-7 overflow-hidden rounded-xl border border-border bg-code-bg"
               >
-                <figcaption className="flex items-center justify-between gap-4 border-b border-white/10 px-4 py-2 font-mono text-xs text-zinc-400">
+                <figcaption className="flex items-center justify-between gap-4 border-b border-border px-4 py-2.5 font-mono text-xs text-muted">
                   <span className="flex min-w-0 items-center gap-3">
                     <span className="flex shrink-0 gap-1.5" aria-hidden="true">
                       <span className="h-2.5 w-2.5 rounded-full bg-red-400/70" />
@@ -222,10 +228,10 @@ export function ArticleBody({ blocks }: { blocks: PostBlock[] }) {
             return (
               <aside
                 key={key}
-                className="mt-6 rounded-r-xl border-l-2 border-accent bg-accent/10 px-4 py-3"
+                className="mt-7 rounded-r-xl border border-border border-l-2 border-l-accent bg-accent/5 px-4 py-3.5"
               >
                 <p className="font-medium text-foreground">{block.title}</p>
-                <p className="mt-1 text-base leading-7 text-prose">
+                <p className="mt-1 text-base text-prose">
                   <RichText text={block.text} />
                 </p>
               </aside>
@@ -315,7 +321,7 @@ export function ArticleBody({ blocks }: { blocks: PostBlock[] }) {
                       <h3 className="text-base font-semibold tracking-tight text-foreground">
                         {item.title}
                       </h3>
-                      <p className="mt-1 text-base leading-7 text-prose">
+                      <p className="mt-1 text-base text-prose">
                         <RichText text={item.text} />
                       </p>
                     </div>

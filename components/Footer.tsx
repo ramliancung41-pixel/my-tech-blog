@@ -17,9 +17,9 @@ const footerColumns = [
     links: topics.map((topic) => ({ href: `/topics/${topic.slug}`, label: topic.name })),
   },
   {
-    title: "Tools",
+    title: "Studio",
     links: [
-      { href: "https://app.codeandbuild.tech/generator", label: "AI Generator" },
+      { href: site.studioUrl, label: site.studioLabel },
       { href: "/tools/glass-login", label: "Glass login" },
       { href: "/tools/code-generator", label: "Code generator" },
     ],
@@ -27,8 +27,8 @@ const footerColumns = [
   {
     title: "Company",
     links: [
-      { href: "/about", label: "About Us" },
-      { href: "/contact", label: "Contact Us" },
+      { href: "/about", label: "About" },
+      { href: "/contact", label: "Contact" },
       { href: "/privacy-policy", label: "Privacy Policy" },
       { href: "/terms", label: "Terms of Service" },
     ],
@@ -36,8 +36,8 @@ const footerColumns = [
 ];
 
 const legalLinks = [
-  { href: "/about", label: "About Us" },
-  { href: "/contact", label: "Contact Us" },
+  { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
   { href: "/privacy-policy", label: "Privacy Policy" },
   { href: "/terms", label: "Terms of Service" },
   { href: "/blog", label: "Blog" },
@@ -47,10 +47,10 @@ export function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="mt-auto border-t border-border">
+    <footer className="mt-auto border-t border-border bg-card/40">
       <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-3 lg:grid-cols-5">
         <div>
-          <p className="group flex items-center gap-2.5 font-semibold tracking-tight text-foreground">
+          <p className="flex items-center gap-2.5 font-semibold tracking-tight text-foreground">
             <Image
               src="/images/logo.png"
               alt=""
@@ -61,8 +61,17 @@ export function Footer() {
             {site.name}
           </p>
           <p className="mt-4 max-w-xs text-sm leading-6 text-muted">
-            A full-stack web development and AI integration studio publishing free guides for builders.
+            A full-stack web development and AI studio publishing free, practical guides for builders.
           </p>
+          <a
+            href={site.studioUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-accent transition-colors hover:text-foreground"
+          >
+            Open {site.studioLabel}
+            <span aria-hidden="true">→</span>
+          </a>
         </div>
         {footerColumns.map((column) => (
           <div key={column.title}>
@@ -71,11 +80,17 @@ export function Footer() {
               {column.links.map((item) => (
                 <li key={item.label}>
                   {item.href.startsWith("http") || item.href.endsWith(".xml") ? (
-                    <a href={item.href} className="text-foreground transition-colors hover:text-accent">
+                    <a
+                      href={item.href}
+                      className="text-prose transition-colors hover:text-foreground"
+                      {...(item.href.startsWith("http")
+                        ? { target: "_blank", rel: "noopener noreferrer" }
+                        : {})}
+                    >
                       {item.label}
                     </a>
                   ) : (
-                    <Link href={item.href} className="text-foreground transition-colors hover:text-accent">
+                    <Link href={item.href} className="text-prose transition-colors hover:text-foreground">
                       {item.label}
                     </Link>
                   )}

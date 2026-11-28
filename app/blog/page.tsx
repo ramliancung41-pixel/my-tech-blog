@@ -57,20 +57,20 @@ export default async function BlogIndexPage() {
         <div className="hero-mesh pointer-events-none absolute inset-0" aria-hidden="true" />
         <div className="relative mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
           <nav aria-label="Breadcrumb" className="font-mono text-xs text-muted">
-            <Link href="/" className="hover:text-foreground">
+            <Link href="/" className="transition-colors hover:text-foreground">
               Home
             </Link>
             <span aria-hidden="true"> / </span>
-            <span className="text-foreground">Guides</span>
+            <span className="text-foreground">Blog</span>
           </nav>
-          <h1 className="mt-5 max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl">
+          <h1 className="mt-5 max-w-3xl text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
             All <span className="text-gradient">guides</span>
           </h1>
           <p className="mt-4 max-w-2xl text-lg leading-8 text-muted">
             {posts.length} free, original guides with code and prompts you can use today. Newest first, or pick a
             topic.
           </p>
-          <div className="mt-6 max-w-3xl space-y-4 text-base leading-7 text-prose">
+          <div className="prose-readable mt-6 max-w-3xl space-y-4 text-base text-prose">
             <p>
               This library covers web development, AI coding, AI video and art, and game development. Each article
               is written as a full lesson with clear headings, step-by-step instructions, and examples — not a
@@ -78,11 +78,17 @@ export default async function BlogIndexPage() {
             </p>
             <p>
               New guides are added regularly and listed in our{" "}
-              <a href="/sitemap.xml" className="font-medium text-accent underline decoration-accent/40 underline-offset-4">
+              <a
+                href="/sitemap.xml"
+                className="font-medium text-accent underline decoration-accent/40 underline-offset-4 transition-colors hover:decoration-accent"
+              >
                 sitemap
               </a>{" "}
               for search engines. If a page needs a correction, use the{" "}
-              <Link href="/contact" className="font-medium text-accent underline decoration-accent/40 underline-offset-4">
+              <Link
+                href="/contact"
+                className="font-medium text-accent underline decoration-accent/40 underline-offset-4 transition-colors hover:decoration-accent"
+              >
                 contact form
               </Link>
               .
@@ -94,7 +100,7 @@ export default async function BlogIndexPage() {
               <Link
                 key={topic.slug}
                 href={`/topics/${topic.slug}`}
-                className="rounded-full border border-border px-3.5 py-1.5 text-sm text-foreground transition-colors hover:border-accent hover:text-accent"
+                className="rounded-full border border-border bg-card/60 px-3.5 py-1.5 text-sm text-foreground transition-colors hover:border-accent/50 hover:text-accent"
               >
                 {topic.name}
               </Link>

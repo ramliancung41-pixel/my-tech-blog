@@ -7,7 +7,7 @@ function TocLinks({ items }: { items: TocItem[] }) {
         <li key={item.id}>
           <a
             href={`#${item.id}`}
-            className="block border-l border-transparent py-1 pl-3 text-sm leading-5 text-muted hover:border-accent hover:text-foreground"
+            className="block border-l border-transparent py-1.5 pl-3 text-sm leading-5 text-muted transition-colors hover:border-accent hover:text-foreground"
           >
             {item.text}
           </a>
@@ -32,8 +32,8 @@ export function MobileTableOfContents({ items }: { items: TocItem[] }) {
   if (items.length === 0) return null;
 
   return (
-    <details className="mt-8 rounded-xl border border-border bg-card px-4 py-3 lg:hidden">
-      <summary className="cursor-pointer text-sm font-medium text-foreground">
+    <details className="mt-8 rounded-xl border border-border bg-card/70 px-4 py-3 lg:hidden">
+      <summary className="cursor-pointer text-sm font-medium text-foreground transition-colors">
         On this page
       </summary>
       <TocLinks items={items} />

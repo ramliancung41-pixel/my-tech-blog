@@ -14,7 +14,7 @@ export function ArticleCard({
   const tags = [post.category, ...post.tags.filter((tag) => tag !== post.category)].slice(0, 3);
 
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card/80 transition-colors hover:border-accent/50 has-[:focus-visible]:border-accent has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-accent/40 hover:bg-surface/30 has-[:focus-visible]:border-accent has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent">
       {post.coverImage ? (
         <div className="relative aspect-[16/9] border-b border-border">
           <PostImage
@@ -26,16 +26,20 @@ export function ArticleCard({
       ) : null}
       <div className="flex flex-1 flex-col p-6">
         <div className="flex flex-wrap gap-2">
-          {tags.map((tag) => (
+          {tags.map((tag, index) => (
             <span
               key={tag}
-              className="rounded-full border border-border bg-foreground/5 px-2.5 py-1 font-mono text-[11px] uppercase tracking-wide text-accent"
+              className={`rounded-full border px-2.5 py-1 font-mono text-[11px] uppercase tracking-wide ${
+                index === 0
+                  ? "border-accent/30 bg-accent/10 text-accent"
+                  : "border-border bg-background/40 text-muted"
+              }`}
             >
               {tag}
             </span>
           ))}
         </div>
-        <Heading className="mt-4 text-xl font-semibold tracking-tight text-foreground">
+        <Heading className="mt-4 text-xl font-semibold tracking-tight text-foreground transition-colors group-hover:text-accent">
           <Link href={`/blog/${post.slug}`} className="outline-none after:absolute after:inset-0">
             {post.title}
           </Link>
