@@ -2,6 +2,346 @@ import type { Post } from "../posts";
 
 export const viralGuides: Post[] = [
   {
+    slug: "7-free-ai-tools-build-apps-games-websites-2027",
+    title: "7 Free AI Tools That Can Help You Build Apps, Games & Websites in 2027",
+    description:
+      "A practical starter stack for beginners: Cursor, Blender, Unity, ElevenLabs, Firebase, GitHub, and CapCut — free tools to build apps, games, websites, and AI video in 2027.",
+    excerpt:
+      "Seven free tools beginners can use today to build websites, apps, games, voices, and social videos with AI.",
+    category: "AI Coding",
+    date: "2026-12-02",
+    readingMinutes: 10,
+    featured: true,
+    author: "Ram Lian Cung",
+    coverImage: "/images/ai-tools-2026.jpg",
+    coverAlt:
+      "Modern creator workstation with laptop and tools for building apps, games, and AI content",
+    tags: ["AI Tools", "Beginners", "Cursor", "Unity", "Firebase", "Free"],
+    content: [
+      {
+        type: "paragraph",
+        text: "If you want to learn how to create something with AI in 2027, you do not need a paid course stack on day one. You need a small set of free tools, one project idea, and a habit of finishing small builds. This guide is that starter kit: seven tools that cover coding, 3D, games, voice, backend, version control, and video editing.",
+      },
+      {
+        type: "paragraph",
+        text: "Use them together as a pipeline. Design a character in Blender, drop it into Unity, generate a voice in ElevenLabs, cut the trailer in CapCut, store the game code on GitHub, and ship a companion site with Cursor and Firebase. Each section below tells you what the tool is for, what to do first, and a copy-paste prompt or next step.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "stack",
+        text: "The 2027 beginner stack at a glance",
+      },
+      {
+        type: "table",
+        headers: ["Tool", "What you build", "Best first project"],
+        rows: [
+          ["Cursor AI", "Websites and apps", "A one-page portfolio or a simple Next.js tool"],
+          ["Blender", "3D characters and animation", "A low-poly character you can export"],
+          ["Unity", "Android and PC games", "A tiny 3D scene with one moving character"],
+          ["ElevenLabs", "Realistic AI voiceovers", "A 30-second trailer voice"],
+          ["Firebase", "Auth and databases", "Email login + one user profile"],
+          ["GitHub", "Code backup and collaboration", "A public repo for your first project"],
+          ["CapCut", "Social AI videos", "A 45-second Short of your build"],
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "cursor",
+        text: "1. Cursor AI — build websites and apps with AI",
+      },
+      {
+        type: "paragraph",
+        text: "Cursor is an AI code editor. You describe what you want in plain English, and it edits files in a real project. That makes it the fastest way for beginners to start shipping websites and small apps without memorizing every framework detail first.",
+      },
+      {
+        type: "steps",
+        items: [
+          {
+            title: "Install and open a folder",
+            text: "Download Cursor, create a new empty project folder, and open it. Ask Cursor to scaffold a simple Next.js or static site.",
+          },
+          {
+            title: "Give it one job at a time",
+            text: "Do not ask for a whole SaaS. Ask for a homepage, then a contact form, then deployment notes.",
+          },
+          {
+            title: "Read the diff before you accept",
+            text: "Accept changes only after you understand what file changed. That is how you learn while the AI types.",
+          },
+        ],
+      },
+      {
+        type: "code",
+        language: "text",
+        filename: "cursor-first-prompt.txt",
+        code: "Create a simple Next.js App Router homepage for a beginner portfolio.\n- One hero with my name and what I build\n- Three project cards with title, one sentence, and a button\n- Dark theme, mobile-first, no heavy libraries\n- Keep the code in plain files I can read\nDo not invent APIs or paid services.\n",
+      },
+      {
+        type: "paragraph",
+        text: "When you are ready for deeper Cursor habits, use our [Cursor rules for Next.js](/blog/cursor-rules-for-nextjs) and the [prompt pack that saves hours](/blog/cursor-prompts-that-save-hours).",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "blender",
+        text: "2. Blender — create 3D characters and animations",
+      },
+      {
+        type: "paragraph",
+        text: "Blender is free 3D software. In 2027 it is still the best zero-cost way to model characters, props, and short animations before you move them into a game engine or an AI video pipeline.",
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          "**Start low-poly.** A simple blocky character teaches topology faster than a hyper-real face.",
+          "**Name your objects.** Head, body, arm_L, arm_R. Clean names survive export into Unity.",
+          "**Export as FBX.** Keep scale consistent. One meter in Blender should mean one meter in Unity.",
+          "**Save a turnaround.** Front, side, and back views help you stay consistent across tools.",
+        ],
+      },
+      {
+        type: "note",
+        title: "Next guide on this site",
+        text: "When your mesh is ready, follow [Blender to Unity export scale](/blog/blender-to-unity-export-scale) and [low-poly character Blender to Unity](/blog/low-poly-character-blender-unity).",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "unity",
+        text: "3. Unity — make Android and PC games",
+      },
+      {
+        type: "paragraph",
+        text: "Unity turns 3D assets into playable games for PC and Android. Pair it with Blender for art and Cursor for scripts when you get stuck. Keep your first game tiny: one level, one character, one goal.",
+      },
+      {
+        type: "steps",
+        items: [
+          {
+            title: "Create a 3D URP project",
+            text: "Use the Universal Render Pipeline template so lighting stays simple and mobile-friendly.",
+          },
+          {
+            title: "Import your Blender FBX",
+            text: "Drop the character into Assets, set scale, and place it on a ground plane.",
+          },
+          {
+            title: "Add one control script",
+            text: "Move the character with WASD or a virtual joystick. Do not add combat, inventory, or multiplayer yet.",
+          },
+          {
+            title: "Build once early",
+            text: "Make a PC build on day one. Early builds catch missing scenes and broken input.",
+          },
+        ],
+      },
+      {
+        type: "code",
+        language: "text",
+        filename: "unity-ai-help-prompt.txt",
+        code: "Write a simple Unity C# script for a beginner.\n- Move a CharacterController with WASD\n- Camera stays behind the player\n- Comments explain each line\n- No packages beyond built-in Unity APIs\n",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "elevenlabs",
+        text: "4. ElevenLabs — generate realistic AI voices",
+      },
+      {
+        type: "paragraph",
+        text: "ElevenLabs turns a script into natural speech. Use it for game trailers, YouTube voiceovers, and product demos. Pick one voice and keep it for the whole channel so listeners recognize you.",
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          "Write a short script first (80 to 120 words for a Short).",
+          "Add punctuation for pacing: commas for short pauses, periods for longer ones.",
+          "Export WAV or MP3 and edit in CapCut.",
+          "Do not clone a real person's voice without permission.",
+        ],
+      },
+      {
+        type: "paragraph",
+        text: "Developers who want voice in a Next.js app can follow [ElevenLabs voiceover in Next.js](/blog/elevenlabs-voiceover-nextjs).",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "firebase",
+        text: "5. Firebase — build app databases and authentication",
+      },
+      {
+        type: "paragraph",
+        text: "Firebase gives beginners auth, a database, and hosting pieces without running your own server on day one. It pairs well with a Cursor-built web app when you need login and saved user data.",
+      },
+      {
+        type: "steps",
+        items: [
+          {
+            title: "Create a Firebase project",
+            text: "Enable Email/Password auth first. Add Google sign-in later if you need it.",
+          },
+          {
+            title: "Add a users collection",
+            text: "Store only what you need: display name, createdAt, and a free-plan flag.",
+          },
+          {
+            title: "Lock it down with rules",
+            text: "Users should read and write only their own documents. Never leave open rules in production.",
+          },
+          {
+            title: "Keep secrets on the server",
+            text: "Admin keys stay in server routes or Cloud Functions, never in client bundles.",
+          },
+        ],
+      },
+      {
+        type: "code",
+        language: "text",
+        filename: "firebase-rules-goal.txt",
+        code: "Goal for beginner Firestore rules:\n- Signed-in users can read/write only /users/{uid} where uid == request.auth.uid\n- Deny everything else by default\nAsk Cursor to generate the rules file and explain each line.\n",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "github",
+        text: "6. GitHub — store and manage coding projects",
+      },
+      {
+        type: "paragraph",
+        text: "GitHub is where your projects live safely. If your laptop dies, the repo still exists. If you want a job or collaborators later, your history is already public and readable.",
+      },
+      {
+        type: "list",
+        ordered: true,
+        items: [
+          "Create a GitHub account and a new empty repository.",
+          "Commit early: `git add .` then a short message like \"Add homepage\".",
+          "Push after every working session.",
+          "Add a README that says what the project does and how to run it.",
+          "Never commit `.env` files or API keys.",
+        ],
+      },
+      {
+        type: "note",
+        title: "Deploy tip",
+        text: "Connect the GitHub repo to Vercel for free Next.js hosting. Every push can rebuild the site automatically.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "capcut",
+        text: "7. CapCut — edit AI videos for social media",
+      },
+      {
+        type: "paragraph",
+        text: "CapCut is the free editor most beginners use to publish Shorts, Reels, and TikToks. Bring in your Unity gameplay clip, ElevenLabs voice, and a few AI stills. Keep each video under 60 seconds and change the picture every few seconds.",
+      },
+      {
+        type: "steps",
+        items: [
+          {
+            title: "Drop the voice first",
+            text: "Lay the ElevenLabs audio on the timeline. Cut visuals to the words.",
+          },
+          {
+            title: "Add captions",
+            text: "Auto captions help muted viewers. Fix names and product terms by hand.",
+          },
+          {
+            title: "Export vertical",
+            text: "1080×1920 for Shorts and Reels. Keep the subject in the center third.",
+          },
+          {
+            title: "Post with a clear hook",
+            text: "First line of the caption should match the first two seconds of the video.",
+          },
+        ],
+      },
+      {
+        type: "paragraph",
+        text: "For a full faceless Shorts workflow, see [faceless YouTube Shorts with AI](/blog/faceless-youtube-shorts-with-ai).",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "week-plan",
+        text: "A simple week-one plan",
+      },
+      {
+        type: "table",
+        headers: ["Day", "Tool focus", "Finish this"],
+        rows: [
+          ["Day 1", "Cursor + GitHub", "Portfolio homepage in a public repo"],
+          ["Day 2", "Blender", "One low-poly character exported as FBX"],
+          ["Day 3", "Unity", "Character walking on a ground plane"],
+          ["Day 4", "ElevenLabs + CapCut", "30-second trailer of the walk cycle"],
+          ["Day 5", "Firebase", "Login screen that saves a display name"],
+          ["Day 6–7", "Polish + publish", "README, deploy site, post the Short"],
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "learn-path",
+        text: "Where to go next on CodeAndBuild",
+      },
+      {
+        type: "paragraph",
+        text: "CodeAndBuild is built for beginners who want to create with AI. Publish and practice across these four tutorial lanes:",
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          "**[AI Coding](/topics/ai-coding)** — build apps and websites with AI editors and APIs.",
+          "**[AI Video & Art](/topics/ai-video-art)** — prompts, stills, voice, and short films.",
+          "**[Game Development](/topics/game-development)** — Blender, Unity, and 3D characters.",
+          "**[Web Development](/topics/web-development)** — Next.js, HTML/CSS/JS patterns, and backends.",
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "monetize",
+        text: "How this content can earn later",
+      },
+      {
+        type: "paragraph",
+        text: "Traffic comes first. Publish practical tutorials with steps, prompts, and screenshots. Once readers return every week, monetize carefully:",
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          "**Google AdSense** on long, useful guides (this site’s model).",
+          "**Affiliate links** for tools you genuinely use, labeled clearly.",
+          "**Sponsored articles** that still teach a real workflow.",
+          "**Premium tutorials or downloadable project files** for readers who want the finished kit.",
+        ],
+      },
+      {
+        type: "note",
+        title: "Cadence that works",
+        text: "Aim for three quality tutorials every week. Each one should help a beginner finish one concrete thing the same day — not a vague overview of \"the future of AI\".",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "start",
+        text: "Start today",
+      },
+      {
+        type: "paragraph",
+        text: "Pick one tool from this list and finish a 60-minute project before you open the next app. Cursor for a page. Blender for a character. CapCut for a Short. The stack only works when each piece ships something small. That is how CodeAndBuild wants beginners to learn in 2027: create first, then level up.",
+      },
+    ],
+  },
+  {
     slug: "chatgpt-that-sounds-like-a-real-human",
     title: "How to Make ChatGPT Sound Like a Real Human (Without the Robot Tone)",
     description:

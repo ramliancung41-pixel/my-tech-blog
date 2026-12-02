@@ -8,7 +8,7 @@ const footerColumns = [
     title: "Guides",
     links: [
       { href: "/blog", label: "Blog / Guides" },
-      { href: "/blog/ai-video-localization-automated-subtitles-2026", label: "Latest guide" },
+      { href: "/blog/7-free-ai-tools-build-apps-games-websites-2027", label: "Latest guide" },
       { href: "/rss.xml", label: "RSS feed" },
     ],
   },
