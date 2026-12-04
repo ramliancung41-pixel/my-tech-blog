@@ -2,6 +2,279 @@ import type { Post } from "../posts";
 
 export const webGuides: Post[] = [
   {
+    slug: "build-deploy-free-nextjs-blog-2026",
+    title: "How to Build and Deploy a Fast, SEO-Ready Next.js Blog for Free in 2026",
+    description:
+      "A step-by-step technical guide to structuring, optimizing, and deploying a fast, SEO-ready Next.js blog on Vercel's free tier without hitting storage or serverless limits.",
+    excerpt:
+      "A step-by-step technical guide to structuring, optimizing, and deploying a fast, SEO-ready Next.js blog on Vercel's free tier without hitting storage or serverless limits.",
+    category: "Next.js",
+    date: "2026-12-05",
+    readingMinutes: 11,
+    featured: true,
+    author: "CodeAndBuild",
+    coverImage: "/images/nextjs-jsonld-seo.jpg",
+    coverAlt: "Next.js blog project open on a laptop with SEO and deploy checklist notes",
+    tags: ["Next.js", "SEO", "Vercel", "AdSense", "SSG", "Free"],
+    content: [
+      {
+        type: "paragraph",
+        text: "A free Next.js blog on Vercel can feel instant and still pass AdSense and Search Console checks — if you keep the architecture light. The failure mode is the opposite: large Blob uploads, blocking API routes, missing policy pages, and a sitemap that never gets submitted. This guide is the path CodeAndBuild uses: Markdown or typed content at build time, static HTML at the edge, and deploy steps that stay inside Hobby limits.",
+      },
+      {
+        type: "paragraph",
+        text: "Follow the five steps in order. By the end you will have a publish checklist you can reuse for every new guide.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "step-1",
+        text: "Step 1: Choose a Lightweight Content Architecture",
+      },
+      {
+        type: "paragraph",
+        text: "Store posts as files in the repo — Markdown/MDX, or typed content modules that compile into the same shape. Prefer Static Site Generation (SSG) for article URLs so Vercel can cache HTML at the edge. Avoid pulling a CMS or Blob `list()` on every request; that burns quotas and slows first paint.",
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          "**Markdown/MDX or typed guides in git** — versioned, reviewable, free to host.",
+          "**SSG with `generateStaticParams`** — prebuild `/blog/[slug]` at deploy time.",
+          "**Lightweight caching** — tag-based revalidation for admin posts; `revalidate = false` for built-in guides until you publish.",
+          "**Optimized assets in `/public`** — local images under `/public/images` with `next/image` AVIF/WebP output. Paste external https URLs when you must; do not upload binaries to Vercel Blob on Hobby.",
+        ],
+      },
+      {
+        type: "code",
+        language: "ts",
+        filename: "app/blog/[slug]/page.tsx",
+        code: `export const dynamic = "force-static";
+export const revalidate = false;
+
+export async function generateStaticParams() {
+  return (await getPosts()).map((post) => ({ slug: post.slug }));
+}
+`,
+      },
+      {
+        type: "note",
+        title: "Why this stays free",
+        text: "Static HTML and files in git do not consume Blob Advanced Operations or long-running serverless compute. Your bill stays near zero while pages stay fast on weak mobile networks.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "step-2",
+        text: "Step 2: Structure Your Next.js Project for SEO and AdSense Readiness",
+      },
+      {
+        type: "paragraph",
+        text: "Search engines and AdSense both expect a complete site, not only article pages. Build the navigation and legal surfaces before you scale traffic.",
+      },
+      {
+        type: "heading",
+        level: 3,
+        id: "nav-routes",
+        text: "Core navigation routes",
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          "`/` — home with latest guides",
+          "`/blog` — full index",
+          "`/blog/[slug]` — article pages",
+          "`/about`, `/contact`, `/services` — trust pages",
+          "`/privacy-policy`, `/terms` — required for AdSense",
+        ],
+      },
+      {
+        type: "heading",
+        level: 3,
+        id: "metadata",
+        text: "Metadata API and Open Graph",
+      },
+      {
+        type: "paragraph",
+        text: "Use the Next.js Metadata API on every route: unique `title`, `description`, `alternates.canonical`, and Open Graph fields. Article pages should also emit `BlogPosting` JSON-LD that matches the visible title, date, and URL.",
+      },
+      {
+        type: "code",
+        language: "ts",
+        filename: "generateMetadata excerpt",
+        code: `export async function generateMetadata({ params }): Promise<Metadata> {
+  const post = await getPostBySlug((await params).slug);
+  if (!post) return { title: "Guide not found" };
+  return {
+    title: post.title,
+    description: post.description,
+    alternates: { canonical: \`/blog/\${post.slug}\` },
+    openGraph: {
+      type: "article",
+      title: post.title,
+      description: post.description,
+      url: \`/blog/\${post.slug}\`,
+      publishedTime: post.date,
+    },
+  };
+}
+`,
+      },
+      {
+        type: "heading",
+        level: 3,
+        id: "sitemap-robots",
+        text: "sitemap.xml and robots.txt",
+      },
+      {
+        type: "paragraph",
+        text: "Add `app/sitemap.ts` that lists home, blog index, every post, topics, and policy pages. Point `app/robots.ts` at that sitemap. After deploy, open `/sitemap.xml` and `/robots.txt` in the browser and confirm they return 200.",
+      },
+      {
+        type: "heading",
+        level: 3,
+        id: "adsense-files",
+        text: "ads.txt and Privacy Policy",
+      },
+      {
+        type: "paragraph",
+        text: "Serve `public/ads.txt` as plain text with your publisher line. Link Privacy Policy and Terms from the footer on every page. Install the AdSense script only after those pages exist and the site has original, useful content.",
+      },
+      {
+        type: "code",
+        language: "text",
+        filename: "public/ads.txt",
+        code: "google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0\n",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "step-3",
+        text: "Step 3: Prevent Serverless Timeouts and Quota Bottlenecks",
+      },
+      {
+        type: "paragraph",
+        text: "Hobby functions are short-lived. Anything that waits on AI image or video generation inside one HTTP request will time out and invite retries that burn quota.",
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          "**Keep API routes fast** — validate input, enqueue work, return quickly.",
+          "**Use start-and-poll for long AI tasks** — submit a job, store an id, let the client poll status until a result URL exists.",
+          "**Set Cache-Control on static surfaces** — blog HTML can use long `s-maxage` with `stale-while-revalidate`; media can be immutable.",
+          "**Skip expensive storage APIs on render** — no Blob `list()`/`head()` in page loaders; prefer URLs and `/public` files.",
+        ],
+      },
+      {
+        type: "code",
+        language: "ts",
+        filename: "cache-control example",
+        code: `// next.config.ts headers for blog HTML
+{
+  source: "/blog/:slug*",
+  headers: [
+    {
+      key: "Cache-Control",
+      value: "public, s-maxage=86400, stale-while-revalidate=604800",
+    },
+  ],
+}
+`,
+      },
+      {
+        type: "note",
+        title: "Related reading",
+        text: "For App Router cache tags and revalidation patterns, see [cache tags and revalidate](/blog/nextjs-cache-tags-and-revalidate).",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "step-4",
+        text: "Step 4: Connect GitHub and Deploy to Vercel",
+      },
+      {
+        type: "steps",
+        items: [
+          {
+            title: "Create a Git repository",
+            text: "Push the Next.js project to GitHub. Commit content files with the code so every deploy ships the latest guides.",
+          },
+          {
+            title: "Import the project in Vercel",
+            text: "Select the repo, framework preset Next.js, and confirm the Production Branch is `master` or `main` — whichever you actually push.",
+          },
+          {
+            title: "Set environment variables",
+            text: "Add only what production needs (site URL, Redis if used). Do not add Blob tokens you are not using.",
+          },
+          {
+            title: "Attach a custom domain",
+            text: "In Vercel Domains, add `example.com` and `www`. Create the DNS records Vercel shows (usually A/CNAME). Wait for SSL to become Active.",
+          },
+          {
+            title: "Confirm the alias",
+            text: "After deploy, open the custom domain. If an older deployment is still aliased, point the domain at the latest production deployment.",
+          },
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "step-5",
+        text: "Step 5: Submit Your Site to Google Search Console",
+      },
+      {
+        type: "steps",
+        items: [
+          {
+            title: "Verify ownership",
+            text: "Prefer DNS verification for the whole domain, or add the HTML meta tag Next.js can emit from root `metadata.verification.google`.",
+          },
+          {
+            title: "Submit sitemap.xml",
+            text: "In Search Console → Sitemaps, submit `https://your-domain/sitemap.xml`. Fix any reported errors before requesting more indexing.",
+          },
+          {
+            title: "URL Inspection",
+            text: "Inspect the homepage and a few key guides. Request indexing for new cornerstone URLs after each major publish.",
+          },
+          {
+            title: "Watch Coverage",
+            text: "Check that article URLs are indexed as Submitted and indexed, not Soft 404 or Redirect error.",
+          },
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "checklist",
+        text: "Final Checklist Before Hitting Publish",
+      },
+      {
+        type: "list",
+        ordered: true,
+        items: [
+          "New post uses the same content schema as existing guides (slug, title, description, date, category, tags, body blocks).",
+          "`npm run build` completes with zero errors and the new slug appears under `/blog/[slug]`.",
+          "Canonical URL, Open Graph, and JSON-LD match the visible title and date.",
+          "`/sitemap.xml` lists the new post; `/robots.txt` points at the sitemap.",
+          "`/ads.txt`, Privacy Policy, and Terms return 200 and are linked in the footer.",
+          "No Blob upload/list calls on page render; images are `/public` or https URLs.",
+          "API routes used by the blog return quickly; long AI jobs use start-and-poll.",
+          "Production branch on Vercel matches the branch you push; custom domain serves the latest deploy.",
+          "Search Console sitemap is submitted; cornerstone URLs inspected after go-live.",
+          "Article is practical: clear H2/H3 steps, copy-paste snippets, and enough original prose for AdSense quality.",
+        ],
+      },
+      {
+        type: "paragraph",
+        text: "Ship the checklist once, then reuse it. A free Next.js blog stays fast when content is static, legal pages are complete, and deploy is boring — GitHub push, Vercel build, Search Console update. That is the operating system behind CodeAndBuild.",
+      },
+    ],
+  },
+  {
     slug: "nextjs-cache-tags-and-revalidate",
     title: "How to Cache and Revalidate Data in the Next.js App Router",
     description:
