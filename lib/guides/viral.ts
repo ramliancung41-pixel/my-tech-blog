@@ -2,6 +2,225 @@ import type { Post } from "../posts";
 
 export const viralGuides: Post[] = [
   {
+    slug: "how-i-fixed-vercel-function-invocation-timeout-nextjs",
+    title:
+      "How I Fixed Vercel FUNCTION_INVOCATION_TIMEOUT on My Next.js AI Video App (Without Breaking Multi-Tool Pipelines)",
+    description:
+      "A step-by-step engineering case study on diagnosing Vercel Serverless Function Timeout limits (Hobby 10s execution limit), refactoring synchronous API pipelines into an asynchronous polling job, and preventing multi-tool breaks on Next.js.",
+    excerpt:
+      "A step-by-step engineering case study on diagnosing Vercel Serverless Function Timeout limits (Hobby 10s execution limit), refactoring synchronous API pipelines into an asynchronous polling job, and preventing multi-tool breaks on Next.js.",
+    category: "Development",
+    date: "2026-12-08",
+    readingMinutes: 12,
+    featured: true,
+    author: "Far Hlem",
+    coverImage: "/images/vercel-timeout-fix-diagram.png",
+    coverAlt:
+      "Before and after architecture diagram showing a blocking AI video request versus start-and-poll jobs",
+    tags: ["Next.js", "Vercel", "API Refactoring", "Serverless", "AI Video", "Troubleshooting"],
+    content: [
+      {
+        type: "paragraph",
+        text: "I built a multi-tool AI video platform with two pipelines that looked simple in the UI: News Podcast and Video Recap. Each one wrote a script, generated speech with ElevenLabs, then asked fal.ai for video or lip-sync. In local development the request felt slow but finished. After deploy, the same button returned a red Vercel error: FUNCTION_INVOCATION_TIMEOUT.",
+      },
+      {
+        type: "paragraph",
+        text: "That was the moment I treated serverless limits as a product constraint, not a fluke. On the Hobby plan the default function duration is strict — about 10 seconds unless you raise maxDuration, and even then you only get into the 10–60 second range depending on the runtime and plan. A media pipeline that waits on three external APIs will blow through that window almost every time.",
+      },
+      {
+        type: "paragraph",
+        text: "This is the troubleshooting path I actually used: diagnose why a synchronous route dies, bump duration as a temporary ceiling, then refactor into start-and-poll jobs so Podcast and Recap stay isolated. The goal was a fix that did not break the other tool when I changed one pipeline.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "diagnose",
+        text: "Step 1: Diagnose the bottleneck (why synchronous fails)",
+      },
+      {
+        type: "paragraph",
+        text: "The first version of the API was one handler. The browser POSTed the prompt, and the route awaited every stage before it answered:",
+      },
+      {
+        type: "list",
+        ordered: true,
+        items: [
+          "Generate or clean the script.",
+          "Call ElevenLabs and wait for the audio buffer or URL.",
+          "Submit fal.ai video or lip-sync and wait until the model finished.",
+          "Compose the result and return JSON to the client.",
+        ],
+      },
+      {
+        type: "paragraph",
+        text: "That design is doomed on a serverless API route. Each network hop is unpredictable. ElevenLabs can take several seconds. fal.ai video jobs often take tens of seconds, sometimes longer under load. Lip-sync adds another wait. The Vercel function holds a slot the entire time. When the clock hits the limit, the platform kills the invocation. The client sees FUNCTION_INVOCATION_TIMEOUT even if the upstream job later succeeds in the vendor dashboard.",
+      },
+      {
+        type: "code",
+        language: "ts",
+        filename: "app/api/generate/route.ts",
+        code: "// Before: one request owns the whole pipeline\nexport async function POST(req: Request) {\n  const body = await req.json();\n  const script = await writeScript(body.prompt);\n  const audio = await elevenLabsSpeak(script); // seconds\n  const video = await falVideoOrLipSync(audio); // often 20–90s\n  return Response.json({ url: video.url });\n}\n",
+      },
+      {
+        type: "paragraph",
+        text: "Logs made the pattern obvious. Short health checks returned in milliseconds. The generate route died near the plan limit with no application exception. The bottleneck was orchestration time, not a TypeScript bug.",
+      },
+      {
+        type: "note",
+        title: "What the error is telling you",
+        text: "FUNCTION_INVOCATION_TIMEOUT means the function ran longer than Vercel allows. Retrying the same synchronous handler does not fix it. The work has to leave the request.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "max-duration",
+        text: "Step 2: Increase max duration in config",
+      },
+      {
+        type: "paragraph",
+        text: "Raising maxDuration is a valid first aid on Hobby, where you can lift the ceiling toward 60 seconds. I added it so slightly slower jobs could finish while I refactored. It is not the long-term design. A fal.ai render can still exceed 60 seconds, and holding the function open wastes quota.",
+      },
+      {
+        type: "paragraph",
+        text: "On App Router projects, duration can live in vercel.json, or as export const maxDuration on the route. I used the project config while testing the Hobby maximum:",
+      },
+      {
+        type: "code",
+        language: "json",
+        filename: "vercel.json",
+        code: "{\n  \"functions\": {\n    \"app/api/**/*.ts\": {\n      \"maxDuration\": 60\n    }\n  }\n}\n",
+      },
+      {
+        type: "code",
+        language: "ts",
+        filename: "app/api/generate/route.ts",
+        code: "// Optional route-level ceiling while you migrate\nexport const maxDuration = 60;\n",
+      },
+      {
+        type: "paragraph",
+        text: "After redeploy, a few short clips survived. Longer recaps still timed out. That confirmed the limit was real and that duration config only buys a little headroom.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "async-poll",
+        text: "Step 3: Refactor into async polling (the modern fix)",
+      },
+      {
+        type: "paragraph",
+        text: "The durable fix is to stop waiting inside the first request. Split the work into two endpoints.",
+      },
+      {
+        type: "list",
+        ordered: true,
+        items: [
+          "**/api/.../start** accepts the job, stores initial state, kicks off the background pipeline (for example a fal.ai queue submit), and returns 200 with a jobId in about two seconds.",
+          "**/api/.../status?jobId=...** reads the job record and returns the current stage, error, or final URL. That read is cheap and finishes well under the timeout.",
+        ],
+      },
+      {
+        type: "code",
+        language: "ts",
+        filename: "app/api/recap/start/route.ts",
+        code: "export async function POST(req: Request) {\n  const body = await req.json();\n  const jobId = crypto.randomUUID();\n  await saveJob(\"recap\", jobId, { status: \"queued\", stage: \"script\" });\n  // Fire-and-forget or queue submit; do not await the full render here\n  void runRecapPipeline(jobId, body);\n  return Response.json({ jobId }, { status: 200 });\n}\n",
+      },
+      {
+        type: "code",
+        language: "ts",
+        filename: "app/api/recap/status/route.ts",
+        code: "export async function GET(req: Request) {\n  const jobId = new URL(req.url).searchParams.get(\"jobId\");\n  if (!jobId) return Response.json({ error: \"Missing jobId\" }, { status: 400 });\n  const job = await readJob(\"recap\", jobId);\n  if (!job) return Response.json({ error: \"Not found\" }, { status: 404 });\n  return Response.json(job);\n}\n",
+      },
+      {
+        type: "paragraph",
+        text: "If the pipeline itself is long, the worker should also be stepwise: write script, start ElevenLabs, submit fal.ai, then let status checks or webhooks advance the record. Each serverless tick stays short. The user still sees progress because the UI polls.",
+      },
+      {
+        type: "figure",
+        src: "/images/vercel-timeout-fix-diagram.png",
+        alt: "Vercel Timeout Fix - Asynchronous Architecture",
+        caption:
+          "The \"Before vs. After\" shift from synchronous timeout-prone endpoint blocking to an asynchronous start-and-poll architecture.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "isolate-tools",
+        text: "Step 4: Keep multiple tools separated (no cross-over breaks)",
+      },
+      {
+        type: "paragraph",
+        text: "The timeout was only half the production risk. News Podcast and Video Recap shared a generate helper and a single client hook. When I changed recap polling, podcast jobs started reading the wrong status key. Multi-tool apps break when one feature mutates shared mutable state.",
+      },
+      {
+        type: "paragraph",
+        text: "I split the surfaces completely:",
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          "Podcast routes live under **/api/podcast/start** and **/api/podcast/status**.",
+          "Recap routes live under **/api/recap/start** and **/api/recap/status**.",
+          "Each tool stores jobs under its own prefix, for example `podcast:job:{id}` and `recap:job:{id}`.",
+          "Each page uses its own polling hook, so a recap interval cannot cancel a podcast job.",
+        ],
+      },
+      {
+        type: "code",
+        language: "ts",
+        filename: "lib/jobs.ts",
+        code: "type Tool = \"podcast\" | \"recap\";\n\nexport function jobKey(tool: Tool, jobId: string) {\n  return `${tool}:job:${jobId}`;\n}\n\nexport async function saveJob(tool: Tool, jobId: string, value: unknown) {\n  await store.set(jobKey(tool, jobId), value);\n}\n\nexport async function readJob(tool: Tool, jobId: string) {\n  return store.get(jobKey(tool, jobId));\n}\n",
+      },
+      {
+        type: "paragraph",
+        text: "Shared utilities can still format errors or talk to storage. Shared job identity cannot. After the split, I could change recap lip-sync without touching the podcast voice settings.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "frontend-poll",
+        text: "Step 5: Add a frontend polling loop",
+      },
+      {
+        type: "paragraph",
+        text: "The React client starts the job, stores jobId, then asks for status every 3 seconds. setInterval works if you clear it on unmount. Recursive setTimeout is safer when a status request is slower than the interval, because the next tick waits until the previous one finishes.",
+      },
+      {
+        type: "code",
+        language: "tsx",
+        filename: "hooks/useRecapJob.ts",
+        code: "\"use client\";\n\nimport { useEffect, useState } from \"react\";\n\ntype JobState = { status: string; stage?: string; url?: string; error?: string };\n\nexport function useRecapJob(jobId: string | null) {\n  const [job, setJob] = useState<JobState | null>(null);\n\n  useEffect(() => {\n    if (!jobId) return;\n    let cancelled = false;\n    let timer: ReturnType<typeof setTimeout>;\n\n    async function tick() {\n      const res = await fetch(`/api/recap/status?jobId=${jobId}`);\n      const data = (await res.json()) as JobState;\n      if (cancelled) return;\n      setJob(data);\n      if (data.status !== \"done\" && data.status !== \"failed\") {\n        timer = setTimeout(tick, 3000);\n      }\n    }\n\n    tick();\n    return () => {\n      cancelled = true;\n      clearTimeout(timer);\n    };\n  }, [jobId]);\n\n  return job;\n}\n",
+      },
+      {
+        type: "paragraph",
+        text: "The UI maps stage to copy: writing script, generating voice, rendering video, done. The button stays disabled while status is queued or running. Failures show the stored error instead of a generic timeout page. Because polling is a short GET, the browser never waits on the render itself.",
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          "Poll every 3 seconds, not every 300ms, to stay kind to free-tier limits.",
+          "Stop polling on done, failed, or component unmount.",
+          "Keep podcast and recap hooks separate even if the loop looks identical.",
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "conclusion",
+        text: "Conclusion",
+      },
+      {
+        type: "paragraph",
+        text: "FUNCTION_INVOCATION_TIMEOUT on this app was a design smell: a web request was pretending to be a media worker. Raising maxDuration to 60 seconds made the Hobby limit visible and bought time. The real repair was asynchronous start-and-poll, isolated Podcast and Recap state, and a frontend loop that reports progress without blocking.",
+      },
+      {
+        type: "paragraph",
+        text: "Offloading heavier tasks to queues saves execution time because each function does a small unit of work. It also improves UX: the page stays interactive, users see which stage is running, and one slow fal.ai job no longer kills the HTTP response. If you orchestrate Script → ElevenLabs → fal.ai video or lip-sync, start the job, return a jobId, and let status polling finish the story.",
+      },
+    ],
+  },
+  {
     slug: "why-ai-agents-are-replacing-chatbots-2026",
     title:
       "Why AI Agents Are Replacing Traditional Chatbots in 2026 (And How to Build Your First Workflow)",
