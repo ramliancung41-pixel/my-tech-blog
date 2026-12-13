@@ -2,6 +2,251 @@ import type { Post } from "../posts";
 
 export const gameGuides: Post[] = [
   {
+    slug: "unity-6-android-mesh-mobile-controls-fps",
+    title:
+      "How I Optimized 3D Character Meshes and Mobile Controls in Unity 6 Without Dropping FPS on Budget Android Phones",
+    description:
+      "I cut a Unity 6 hero from 45,000 triangles to 8,500, fixed a joystick that changed feel with frame rate, and held about 30 fps on a budget Android phone.",
+    excerpt:
+      "The mesh cut that failed, the 8,500 triangle hero that shipped, and the deltaTime joystick that stopped hitching on a budget Android phone.",
+    category: "Game Design",
+    date: "2026-12-13",
+    readingMinutes: 6,
+    featured: true,
+    author: "Ram Lian Cung",
+    coverImage: "/images/blender-lowpoly-character.jpg",
+    coverAlt: "Low-poly character model beside a 3D viewport on a desk",
+    tags: ["Unity", "Android", "Blender", "Performance", "Mobile"],
+    content: [
+      {
+        type: "paragraph",
+        text: "The hero in my Unity 6 Android build was 45,000 triangles, and the first phone I trusted dropped to 19 fps on a camera turn. The editor sat above 100 fps, so the joystick felt sharp. On a Redmi Note 11 with 4 GB of RAM, the same street hitched whenever the character changed direction.",
+      },
+      {
+        type: "paragraph",
+        text: "I build small mobile games next to codeandbuild.tech, usually alone, for phones people already own. Cutting triangles helped the frame time. It did not fix a walk that still lurched when the frame rate moved.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "failed-cut",
+        text: "The cut that failed first",
+      },
+      {
+        type: "paragraph",
+        text: "My first fix was the lazy one. I selected the whole character in Blender, added a Decimate modifier, set Collapse, and typed Ratio 0.12. The stats panel said about 5,400 triangles. I exported FBX, dropped the mesh on the player prefab, and built an ARM64 IL2CPP APK.",
+      },
+      {
+        type: "paragraph",
+        text: "On the phone the frame time improved. The character did not. The face lost the brow plane I used as the silhouette, and the coat hem tore where Decimate collapsed the cloth edges. The left shoulder pinched through the torso. I reverted that FBX the same night.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "cost",
+        text: "What 45,000 triangles cost on the phone",
+      },
+      {
+        type: "paragraph",
+        text: "The original mesh came out of a sculpt pass I never meant to ship. Coat seams, boot laces, and a belt buckle were real geometry. At follow-camera distance on a 6.4 inch screen, most of that detail was one or two pixels. The GPU still transformed every vertex.",
+      },
+      {
+        type: "paragraph",
+        text: "Two copies of the hero plus a short street of props pushed the visible count past 180,000 triangles. On the Adreno 610, a hard camera turn cost 48 to 55 ms, about 18 to 20 fps. The hitch showed up exactly when the player was looking at the character.",
+      },
+      {
+        type: "paragraph",
+        text: "Read/Write was still on from an old editor tool. Unity then keeps a CPU copy beside the GPU copy, and nothing at runtime read those vertices.",
+      },
+      {
+        type: "table",
+        headers: [
+          "Piece",
+          "Shipped choice",
+          "Why",
+        ],
+        rows: [
+          [
+            "Hero mesh",
+            "8,500 triangles",
+            "Silhouette held at follow-camera distance",
+          ],
+          [
+            "Texture",
+            "One 1024 atlas",
+            "Buckle and lace detail moved off the mesh",
+          ],
+          [
+            "Shadows",
+            "One cascade, 18 m",
+            "Two cascades cost more than the triangles I cut",
+          ],
+          [
+            "Frame rate",
+            "30, vSync off",
+            "Uncapped play throttled the phone after two minutes",
+          ],
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "decimate",
+        text: "Decimate the body, keep the head",
+      },
+      {
+        type: "paragraph",
+        text: "What worked was splitting the cut by camera distance. The head and hands stayed denser. The coat, legs, and boots took the harder reduction. I deleted the buckle mesh and painted it into the atlas. A normal map did more than those 900 triangles.",
+      },
+      {
+        type: "paragraph",
+        text: "I duplicated the character, then ran Decimate in Collapse mode on the copy. Body ratio was 0.16. Head ratio was 0.42. After Limited Dissolve, the export mesh landed at 8,500 triangles.",
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          "Judge the result in solid view from the follow camera, not from a beauty render.",
+          "If the shoulder line and coat hem still read as a black shape, the triangle count is allowed.",
+          "If a hole opens on the hip, undo that region and cut somewhere else.",
+          "Export the light mesh. Keep the sculpt in the blend file, not in the player build.",
+        ],
+      },
+      {
+        type: "paragraph",
+        text: "I still check height against a 1 meter cube, the same check as the [Blender to Unity export](/blog/blender-to-unity-export-scale) notes.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "import",
+        text: "Import settings I had left on desktop defaults",
+      },
+      {
+        type: "paragraph",
+        text: "Read/Write went off. Mesh Compression went to Medium, because High shifted the boot soles into the ground. Optimize Mesh stayed on. Tangents used Mikktspace for the normal map. The rig stayed Humanoid.",
+      },
+      {
+        type: "paragraph",
+        text: "Animation compression was Optimal. A loose keyframe error made the feet slide. The Android URP asset uses MSAA off, render scale 0.85, one shadow cascade, and shadow distance 18. Uncapped, the phone fell off after about two minutes, so I locked the build to 30 fps.",
+      },
+      {
+        type: "code",
+        language: "csharp",
+        filename: "Assets/Scripts/MobileFrameBudget.cs",
+        code: "using UnityEngine;\n\npublic class MobileFrameBudget : MonoBehaviour\n{\n    [SerializeField] int targetFps = 30;\n\n    void Awake()\n    {\n        QualitySettings.vSyncCount = 0;\n        Application.targetFrameRate = targetFps;\n        Screen.sleepTimeout = SleepTimeout.NeverSleep;\n    }\n}\n",
+      },
+      {
+        type: "paragraph",
+        text: "Put `MobileFrameBudget` on a bootstrap object in the first scene. `Application.targetFrameRate` does nothing useful while vSync is on. I wasted one build with vSync still at 1, then blamed the mesh again.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "joystick",
+        text: "The joystick still felt broken",
+      },
+      {
+        type: "paragraph",
+        text: "At 8,500 triangles the phone sat around 27 fps, and the character still lurched. The first script fed the stick straight into `CharacterController.Move`, with no deadzone. A resting thumb drifted the player across the street.",
+      },
+      {
+        type: "paragraph",
+        text: "The worse bug was smoothing. I wrote `Vector3.Lerp(current, target, 0.25f)` once per frame. Near 110 fps that reached speed immediately. On the phone, where a frame sometimes took 40 ms, the same 0.25 made the character start late and then jump. The editor hid it.",
+      },
+      {
+        type: "paragraph",
+        text: "Deadzone settled at 0.15 of the stick radius. Below that, output is zero. Above that, I remap the rest of the range so speed does not jump. The blend uses `Time.deltaTime`, so a slow frame advances the same curve by more time.",
+      },
+      {
+        type: "code",
+        language: "csharp",
+        filename: "Assets/Scripts/TouchJoystick.cs",
+        code: "using UnityEngine;\nusing UnityEngine.EventSystems;\n\npublic class TouchJoystick : MonoBehaviour, IPointerDownHandler, IDragHandler, IPointerUpHandler\n{\n    [SerializeField] RectTransform knob;\n    [SerializeField] float radius = 90f;\n    [SerializeField] float deadzone = 0.15f;\n    [SerializeField] float sharpness = 14f;\n\n    public Vector2 Value { get; private set; }\n\n    Vector2 raw;\n    Vector2 smooth;\n\n    public void OnPointerDown(PointerEventData eventData) => OnDrag(eventData);\n\n    public void OnDrag(PointerEventData eventData)\n    {\n        RectTransformUtility.ScreenPointToLocalPointInRectangle(\n            (RectTransform)transform, eventData.position, eventData.pressEventCamera, out var local);\n        raw = Vector2.ClampMagnitude(local / radius, 1f);\n    }\n\n    public void OnPointerUp(PointerEventData eventData) => raw = Vector2.zero;\n\n    void Update()\n    {\n        float magnitude = raw.magnitude;\n        Vector2 target = Vector2.zero;\n        if (magnitude > deadzone)\n        {\n            float scaled = (magnitude - deadzone) / (1f - deadzone);\n            target = raw.normalized * scaled;\n        }\n\n        float blend = 1f - Mathf.Exp(-sharpness * Time.deltaTime);\n        smooth = Vector2.Lerp(smooth, target, blend);\n        Value = smooth.sqrMagnitude < 0.0004f ? Vector2.zero : smooth;\n        if (knob != null) knob.anchoredPosition = Value * radius;\n    }\n}\n",
+      },
+      {
+        type: "paragraph",
+        text: "`PlayerMotor` reads that value. Speed is meters per second. `CharacterController.Move` gets speed times `Time.deltaTime`, so a long frame moves the body farther instead of changing the pace.",
+      },
+      {
+        type: "code",
+        language: "csharp",
+        filename: "Assets/Scripts/PlayerMotor.cs",
+        code: "using UnityEngine;\n\n[RequireComponent(typeof(CharacterController))]\npublic class PlayerMotor : MonoBehaviour\n{\n    [SerializeField] TouchJoystick joystick;\n    [SerializeField] Transform cameraPivot;\n    [SerializeField] float speed = 3.6f;\n    [SerializeField] float turnSharpness = 12f;\n    [SerializeField] float gravity = -18f;\n\n    CharacterController body;\n    Vector3 planar;\n    float vertical;\n\n    void Awake() => body = GetComponent<CharacterController>();\n\n    void Update()\n    {\n        Vector2 stick = joystick.Value;\n        Vector3 wish = new Vector3(stick.x, 0f, stick.y);\n        if (cameraPivot != null)\n            wish = Quaternion.Euler(0f, cameraPivot.eulerAngles.y, 0f) * wish;\n\n        float blend = 1f - Mathf.Exp(-turnSharpness * Time.deltaTime);\n        planar = Vector3.Lerp(planar, wish * speed, blend);\n\n        if (body.isGrounded && vertical < 0f) vertical = -2f;\n        vertical += gravity * Time.deltaTime;\n        body.Move((planar + Vector3.up * vertical) * Time.deltaTime);\n\n        if (planar.sqrMagnitude > 0.05f)\n        {\n            Quaternion look = Quaternion.LookRotation(planar, Vector3.up);\n            transform.rotation = Quaternion.Slerp(transform.rotation, look, blend);\n        }\n    }\n}\n",
+      },
+      {
+        type: "paragraph",
+        text: "The canvas needs a GraphicRaycaster, and the stick image needs Raycast Target on. Mine looked correct and ignored every drag until I turned that flag on.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "numbers",
+        text: "What the laptop and the phone actually showed",
+      },
+      {
+        type: "paragraph",
+        text: "Same street, same camera, one hero, eight props, URP, shadows on. Laptop numbers are from the editor. Phone numbers are from a development build with the profiler on USB, after the device was warm.",
+      },
+      {
+        type: "table",
+        headers: [
+          "Build",
+          "Laptop",
+          "Redmi Note 11",
+        ],
+        rows: [
+          [
+            "45,000 tri mesh, raw stick",
+            "112 fps",
+            "18 to 21 fps, hitch on turns",
+          ],
+          [
+            "Decimate 0.12 on the whole mesh",
+            "120 fps",
+            "28 fps, face and coat broken",
+          ],
+          [
+            "8,500 tri mesh, per-frame lerp",
+            "118 fps",
+            "26 to 28 fps, lurch on release",
+          ],
+          [
+            "8,500 tri mesh, 30 fps cap, deadzone 0.15, deltaTime smoothing",
+            "30 fps, capped",
+            "29 to 31 fps, turns stay even",
+          ],
+        ],
+      },
+      {
+        type: "paragraph",
+        text: "The capped laptop number is a cap, not a win. Desktop fps is not the pass condition. The uncapped phone throttled in the third minute. After the 30 fps cap, the phone stayed near 30 through a five-minute loop. It still dipped to 26 when the pause menu opened.",
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          "Write the triangle count down. Guessing from the viewport is how 45,000 ships again.",
+          "Turn Read/Write off unless runtime code truly reads the mesh.",
+          "Set vSync to 0 before you trust Application.targetFrameRate.",
+          "Test the deadzone with a resting thumb, not a mouse drag in the editor.",
+          "Smooth with Time.deltaTime. A per-frame lerp constant is not a feel setting.",
+          "Play on the phone after the device is warm, with the profiler connected.",
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "differently",
+        text: "What I would do differently next time",
+      },
+      {
+        type: "paragraph",
+        text: "I would set the triangle budget before the sculpt, not after the phone fails. 8,500 was a recovery number. A hero that shares the screen with enemies should start nearer 6,000 to 8,000, face kept, boot detail left to the texture. I would also write the joystick with deltaTime on the first day the character can walk, even as a capsule. The first Android build belongs on that same budget phone.",
+      },
+    ],
+  },
+  {
     slug: "blender-to-unity-export-scale",
     title: "Export a Blender Scene to Unity Without Broken Scale",
     description:
