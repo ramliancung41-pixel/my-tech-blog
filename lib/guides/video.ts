@@ -2,6 +2,294 @@ import type { Post } from "../posts";
 
 export const videoGuides: Post[] = [
   {
+    slug: "async-multilanguage-voiceover-pipeline-nextjs",
+    title: "How I Built an Automated Multi-Language Voiceover Pipeline in Next.js Without Blocking Serverless Routes",
+    description:
+      "A first-person breakdown of splitting scripts, returning a jobId in under 1.5 seconds, and polling TTS status so ElevenLabs voiceovers never time out a Next.js serverless route.",
+    excerpt:
+      "How I stopped waiting on TTS inside one request: chunk speaker turns, start a job, poll status, stitch audio off the request path.",
+    category: "AI Video",
+    date: "2026-12-14",
+    readingMinutes: 9,
+    featured: true,
+    author: "Ram Lian Cung",
+    coverImage: "/images/elevenlabs-voiceover-desk.jpg",
+    coverAlt: "Desk setup with headphones and audio waveform notes for a voiceover pipeline",
+    tags: ["Next.js", "ElevenLabs", "Voice", "Serverless", "AI Video"],
+    content: [
+      {
+        type: "paragraph",
+        text: "I hit the timeout wall the first time I tried to generate a three-language voiceover from a Next.js route. The browser sent the script, my handler waited on an LLM rewrite, then ElevenLabs, then a stitch step. The whole chain ran 12 to 25 seconds. On Vercel Hobby that is long enough for a function to die, and long enough for a mobile fetch to look dead. The page sat there. Then it failed. Then I retried. Then I burned more of the same quota.",
+      },
+      {
+        type: "paragraph",
+        text: "That work belongs in my studio app, not in a request the user is staring at. Multi-speaker dialogue plus translation plus TTS plus stitching is a job. Jobs need an id, a status, and a file URL at the end. This is the pipeline I actually run now on codeandbuild.tech.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "why-sync-failed",
+        text: "Why the synchronous route failed",
+      },
+      {
+        type: "paragraph",
+        text: "The first version did everything in `POST /api/voice`. I pasted the full translated paragraph into ElevenLabs. Two speakers. No split. The API either rate-limited the huge payload or took so long that the serverless function timed out before I could even write the MP3. I also kept audio buffers in memory between speakers. When two jobs overlapped, the process used too much RAM and the stitch never finished.",
+      },
+      {
+        type: "paragraph",
+        text: "Splitting chunks fixed both problems. Shorter TTS calls stay under the provider's sweet spot. Each speaker turn becomes its own small buffer. I write those buffers to object storage as they finish, then stitch from disk or storage, not from one giant in-memory blob. Timeouts dropped because the HTTP request no longer waited for the last speaker to finish talking.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "pipeline",
+        text: "The three stages I actually ship",
+      },
+      {
+        type: "paragraph",
+        text: "The pipeline is boring on purpose. Boring is what keeps a free-tier function alive.",
+      },
+      {
+        type: "steps",
+        items: [
+          {
+            title: "Script segmentation",
+            text: "I split the formatted script into speaker turns and cap each chunk under 500 characters so TTS latency stays low and a failed chunk can retry alone.",
+          },
+          {
+            title: "Asynchronous queue handoff",
+            text: "`POST /api/voice/start` validates the script, writes a job row, and returns a jobId in under 1.5 seconds. The worker does the slow work.",
+          },
+          {
+            title: "Storage and polling",
+            text: "`GET /api/voice/status?jobId=...` returns progress, a stage label, and the final MP3 or WAV URL once stitch is done. The browser polls. It does not hold one long fetch.",
+          },
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "chunking",
+        text: "Split speaker turns before any TTS call",
+      },
+      {
+        type: "paragraph",
+        text: "I run this after the LLM has labeled speakers. If a turn is still a wall of text, I split on sentence boundaries until each piece is under 500 characters. I never send a 2,000-character paragraph to TTS. That is how I learned the first version failed.",
+      },
+      {
+        type: "code",
+        language: "ts",
+        filename: "lib/voice/chunk-script.ts",
+        code: `export type SpeakerTurn = {
+  speaker: string;
+  text: string;
+};
+
+const MAX_CHARS = 500;
+
+export function chunkSpeakerTurns(turns: SpeakerTurn[]): SpeakerTurn[] {
+  const chunks: SpeakerTurn[] = [];
+
+  for (const turn of turns) {
+    const sentences = turn.text.match(/[^.!?]+[.!?]+|[^.!?]+$/g) ?? [turn.text];
+    let buffer = "";
+
+    for (const sentence of sentences) {
+      const next = (buffer + " " + sentence).trim();
+      if (next.length > MAX_CHARS && buffer) {
+        chunks.push({ speaker: turn.speaker, text: buffer.trim() });
+        buffer = sentence.trim();
+      } else {
+        buffer = next;
+      }
+    }
+
+    if (buffer.trim()) chunks.push({ speaker: turn.speaker, text: buffer.trim() });
+  }
+
+  return chunks;
+}
+`,
+      },
+      {
+        type: "paragraph",
+        text: "Keeping the speaker name on every chunk lets me pick the right ElevenLabs voice id later. A narrator and a guest never share a chunk. That also makes a failed retry cheap: I only regenerate the chunk that died.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "start",
+        text: "Return a jobId instead of waiting on TTS",
+      },
+      {
+        type: "paragraph",
+        text: "`/api/voice/start` does three things and then it is done: check the payload, persist the job, kick the worker. I keep the handler short so the function returns in well under 1.5 seconds even on a cold start. The worker can be a second route, a queue consumer, or a cron that drains pending jobs. The start route never calls ElevenLabs.",
+      },
+      {
+        type: "code",
+        language: "ts",
+        filename: "app/api/voice/start/route.ts",
+        code: `import { NextResponse } from "next/server";
+import { chunkSpeakerTurns } from "@/lib/voice/chunk-script";
+import { createVoiceJob } from "@/lib/voice/jobs";
+
+export async function POST(request: Request) {
+  const body = (await request.json()) as {
+    script?: string;
+    voices?: Record<string, string>;
+  };
+
+  if (!body.script?.trim()) {
+    return NextResponse.json({ error: "script is required" }, { status: 400 });
+  }
+
+  const jobId = crypto.randomUUID();
+  const turns = chunkSpeakerTurns(
+    body.script
+      .split("\\n")
+      .map((line) => {
+        const match = line.match(/^([A-Za-z0-9 _-]+):\\s*(.+)$/);
+        return match
+          ? { speaker: match[1].trim(), text: match[2].trim() }
+          : { speaker: "Narrator", text: line.trim() };
+      })
+      .filter((turn) => turn.text),
+  );
+
+  await createVoiceJob({
+    jobId,
+    status: "queued",
+    progress: 0,
+    turns,
+    voices: body.voices ?? {},
+  });
+
+  return NextResponse.json({ jobId, chunks: turns.length }, { status: 202 });
+}
+`,
+      },
+      {
+        type: "paragraph",
+        text: "I return 202 on purpose. The client knows the job exists and should poll. If I waited for audio here I would be back on the timeout path.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "status",
+        text: "Poll status until the stitched URL exists",
+      },
+      {
+        type: "paragraph",
+        text: "The worker updates progress after each chunk. When every chunk is on storage, it stitches, writes the master file, and marks the job done. The status route only reads. It never synthesizes audio. That is the whole trick for serverless: the expensive work is off the request the user waits on.",
+      },
+      {
+        type: "code",
+        language: "ts",
+        filename: "app/api/voice/status/route.ts",
+        code: `import { NextResponse } from "next/server";
+import { getVoiceJob } from "@/lib/voice/jobs";
+
+export type VoiceStatus = {
+  jobId: string;
+  status: "queued" | "synthesizing" | "stitching" | "done" | "failed";
+  progress: number; // 0-100
+  stage: string;
+  audioUrl?: string;
+  error?: string;
+};
+
+export async function GET(request: Request) {
+  const jobId = new URL(request.url).searchParams.get("jobId");
+  if (!jobId) {
+    return NextResponse.json({ error: "jobId is required" }, { status: 400 });
+  }
+
+  const job = await getVoiceJob(jobId);
+  if (!job) {
+    return NextResponse.json({ error: "job not found" }, { status: 404 });
+  }
+
+  const payload: VoiceStatus = {
+    jobId: job.jobId,
+    status: job.status,
+    progress: job.progress,
+    stage: job.stage,
+    audioUrl: job.audioUrl,
+    error: job.error,
+  };
+
+  return NextResponse.json(payload, {
+    headers: { "Cache-Control": "no-store" },
+  });
+}
+`,
+      },
+      {
+        type: "paragraph",
+        text: "On the client I poll every 800 to 1200 ms. I stop on `done` or `failed`. I also stop if the page unmounts. That keeps idle tabs from hammering Redis or the database.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "checklist",
+        text: "What has to be true before I call this production",
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          "Start route returns a jobId in under 1.5 seconds.",
+          "No TTS call lives in the start handler.",
+          "Every chunk is under 500 characters and tagged with a speaker.",
+          "Chunk audio is written to object storage, not held as one in-memory buffer.",
+          "Status route is read-only and sets Cache-Control: no-store.",
+          "A failed chunk can retry without regenerating the whole script.",
+          "The stitched file URL is the only thing the video editor needs.",
+        ],
+      },
+      {
+        type: "note",
+        title: "Keys stay on the server",
+        text: "The browser never sees the ElevenLabs key. Start and status routes talk to storage. The worker is the only place that calls TTS.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "multi-language",
+        text: "How translation fits without stretching the request",
+      },
+      {
+        type: "paragraph",
+        text: "Translation is another job, or an earlier stage of the same job. I do not translate five languages inside `/api/voice/start`. I either accept already translated scripts, or I start a translate job first and feed each locale into its own voice job. That keeps one voice job small: one language, one set of voices, one stitched file. If Spanish fails, English is already done.",
+      },
+      {
+        type: "paragraph",
+        text: "For the earlier localization work on this site I already treat subtitles as their own pipeline. Voice is the same idea with bigger files. See the [subtitle localization guide](/blog/ai-video-localization-automated-subtitles-2026) if you still need timed captions next to the audio.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "improve",
+        text: "What I Would Improve Next",
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          "Move the worker onto a real queue with retry backoff instead of a fire-and-forget fetch after start.",
+          "Store per-chunk durations so the video timeline can snap captions without guessing.",
+          "Add a cheap checksum on the script so a duplicate start reuses the finished MP3.",
+          "Surface provider rate-limit errors in the status payload with a retryAfter hint.",
+          "Keep a dead-letter list of chunks that failed three times so I can fix bad pronunciation by hand.",
+        ],
+      },
+      {
+        type: "paragraph",
+        text: "The lesson is small. Do not make a serverless route sit through LLM formatting, TTS, and stitching. Cut the script into short speaker turns, hand the work to a job, poll until the file exists. Once I did that, the 12 to 25 second wait stopped being a timeout and became a progress bar. That is the version I can ship without watching Hobby logs for killed functions.",
+      },
+    ],
+  },
+  {
     slug: "ai-video-localization-automated-subtitles-2026",
     title:
       "How AI Video Localization and Automated Subtitles Are Transforming Content Creation in 2026",

@@ -8,7 +8,7 @@ const footerColumns = [
     title: "Guides",
     links: [
       { href: "/blog", label: "Blog / Guides" },
-      { href: "/blog/build-deploy-free-nextjs-blog-2026", label: "Latest guide" },
+      { href: "/blog/async-multilanguage-voiceover-pipeline-nextjs", label: "Latest guide" },
       { href: "/rss.xml", label: "RSS feed" },
     ],
   },
