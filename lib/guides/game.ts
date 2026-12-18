@@ -2,6 +2,267 @@ import type { Post } from "../posts";
 
 export const gameGuides: Post[] = [
   {
+    slug: "unity-6-destructible-throwable-vehicle-physics-mobile-fps",
+    title: "How I Built Destructible and Throwable Vehicle Physics in Unity 6 Without Tanking Mobile FPS",
+    description:
+      "I keep parked city cars kinematic until a grab or RPG blast wakes them, swap MeshColliders for BoxCollider hulls when throwing, and pool explosion VFX so a Unity 6 Android street stays playable.",
+    excerpt:
+      "Kinematic parked cars, BoxCollider throw hulls, and pooled fire/smoke — the three changes that stopped my city cars from melting a budget Android phone.",
+    category: "Game Design",
+    date: "2026-12-18",
+    readingMinutes: 8,
+    featured: true,
+    author: "Ram Lian Cung",
+    coverImage: "/images/unity-scriptable-objects.jpg",
+    coverAlt: "Unity editor scene with vehicle and game data panels on a desk monitor",
+    tags: ["Unity", "Physics", "Android", "Performance", "Mobile"],
+    content: [
+      {
+        type: "paragraph",
+        text: "The first night I filled a Unity 6 city block with parked cars, every car woke up with a live Rigidbody, fire particles waiting on the hood, and Continuous Dynamic collision. On my laptop without a dedicated GPU the editor still crawled. On a Redmi Note 11 the street dropped into the teens the moment I walked past the curb. Grabbing a sedan and throwing it made the hitch worse. The phone was solving physics for vehicles that had not moved in minutes.",
+      },
+      {
+        type: "paragraph",
+        text: "I build a small 3D city action game next to codeandbuild.tech. No dedicated GPU on the desk. The only FPS that matters is the Android build. Destructible and throwable cars stayed in the design. The active physics budget did not.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "what-broke",
+        text: "What was melting the frame",
+      },
+      {
+        type: "paragraph",
+        text: "A city block is not five props. It is dozens of hulls, lights, and leftover VFX. My first pass did three expensive things at once.",
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          "Every parked car had `isKinematic = false` and Continuous Dynamic CCD, so the solver watched them all night.",
+          "Thrown cars used MeshColliders copied from the visible mesh, so each impact rebuilt contact work the phone could not afford.",
+          "Every RPG hit called `Instantiate` on a fire-and-smoke prefab, then `Destroy` a few seconds later. Garbage and particle spikes stacked on the same frame as the impulse.",
+        ],
+      },
+      {
+        type: "paragraph",
+        text: "The editor lied to me. It stayed near 60 while the phone stuttered. I started trusting a USB build with the FPS overlay and a scene that only held one street.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "kinematic-sleep",
+        text: "Parked cars stay kinematic until something wakes them",
+      },
+      {
+        type: "paragraph",
+        text: "A parked car is scenery until the player grabs it or an RPG blast overlaps it. I leave `isKinematic = true` on spawn. Gravity and continuous collision stay off. The mesh still renders. The solver ignores it.",
+      },
+      {
+        type: "paragraph",
+        text: "When a grab starts or a blast trigger fires, I call one wake method: turn kinematic off, set CollisionDetectionMode to Continuous Speculative only for that body, and apply the impulse. Nearby parked cars stay asleep. That cut active Rigidbodies from \"the whole street\" to \"the few things the player just touched.\"",
+      },
+      {
+        type: "code",
+        language: "csharp",
+        filename: "Assets/Scripts/Vehicles/VehicleThrowHandler.cs",
+        code: `using UnityEngine;
+
+[RequireComponent(typeof(Rigidbody))]
+public class VehicleThrowHandler : MonoBehaviour
+{
+    [SerializeField] float throwForce = 18f;
+    [SerializeField] float torqueScale = 2.5f;
+
+    Rigidbody rb;
+    bool awakeForPhysics;
+
+    void Awake()
+    {
+        rb = GetComponent<Rigidbody>();
+        SleepAsProp();
+    }
+
+    public void SleepAsProp()
+    {
+        awakeForPhysics = false;
+        rb.isKinematic = true;
+        rb.collisionDetectionMode = CollisionDetectionMode.Discrete;
+        rb.linearVelocity = Vector3.zero;
+        rb.angularVelocity = Vector3.zero;
+    }
+
+    public void WakeForPhysics()
+    {
+        if (awakeForPhysics) return;
+        awakeForPhysics = true;
+        rb.isKinematic = false;
+        // Speculative is cheaper than Continuous Dynamic on mobile throws.
+        rb.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
+    }
+
+    public void ThrowFrom(Vector3 origin, Vector3 direction)
+    {
+        WakeForPhysics();
+        rb.position = origin;
+        rb.AddForce(direction.normalized * throwForce, ForceMode.Impulse);
+        rb.AddTorque(Random.onUnitSphere * torqueScale, ForceMode.Impulse);
+    }
+}
+`,
+      },
+      {
+        type: "paragraph",
+        text: "I also sleep cars again after they settle. If linear and angular speed stay near zero for about a second, I snap them back to kinematic props. That stops a pile of wrecks from staying in the solver forever.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "box-hulls",
+        text: "Thrown cars get BoxCollider hulls, not MeshColliders",
+      },
+      {
+        type: "paragraph",
+        text: "The visible car mesh stays for rendering. For physics I use one or two BoxColliders that roughly match the body and cabin. MeshColliders on concave city cars were the quiet killer. They looked correct in the Scene view and cost a fortune on impact.",
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          "Author a child empty named `PhysicsHull` with BoxColliders sized in the editor.",
+          "Disable MeshCollider on the render mesh, or never add one.",
+          "Keep the hull slightly smaller than the art so wheels do not catch invisible edges.",
+          "Only enable wheel sphere/capsule colliders if the car can drive. Thrown props do not need them.",
+        ],
+      },
+      {
+        type: "paragraph",
+        text: "Throws feel a little less \"exact\" against alley corners. The phone stays above a playable floor. That trade is worth it for a city action game where the camera is moving and the player is looking at the arc, not the fender gap.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "pool-vfx",
+        text: "Cap fire and smoke, and pool the explosion prefab",
+      },
+      {
+        type: "paragraph",
+        text: "I used to spawn a new explosion on every RPG hit. Ten hits meant ten particle systems, ten Destroy timers, and a GC hitch right when the car left my hands. Now one pool owns a handful of explosion instances. Max two active fire systems on screen for that street. If a third blast happens, I reuse the oldest one.",
+      },
+      {
+        type: "code",
+        language: "csharp",
+        filename: "Assets/Scripts/VFX/ExplosionPool.cs",
+        code: `using System.Collections.Generic;
+using UnityEngine;
+
+public class ExplosionPool : MonoBehaviour
+{
+    public static ExplosionPool Instance { get; private set; }
+
+    [SerializeField] ParticleSystem explosionPrefab;
+    [SerializeField] int prewarm = 4;
+    [SerializeField] int maxActive = 2;
+
+    readonly Queue<ParticleSystem> idle = new();
+    readonly List<ParticleSystem> active = new();
+
+    void Awake()
+    {
+        Instance = this;
+        for (int i = 0; i < prewarm; i++)
+        {
+            var fx = Instantiate(explosionPrefab, transform);
+            fx.gameObject.SetActive(false);
+            idle.Enqueue(fx);
+        }
+    }
+
+    public void PlayAt(Vector3 position)
+    {
+        while (active.Count >= maxActive)
+        {
+            var oldest = active[0];
+            active.RemoveAt(0);
+            oldest.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            oldest.gameObject.SetActive(false);
+            idle.Enqueue(oldest);
+        }
+
+        var fx = idle.Count > 0 ? idle.Dequeue() : Instantiate(explosionPrefab, transform);
+        fx.transform.position = position;
+        fx.gameObject.SetActive(true);
+        fx.Play(true);
+        active.Add(fx);
+    }
+}
+`,
+      },
+      {
+        type: "paragraph",
+        text: "The RPG script only calls `ExplosionPool.Instance.PlayAt(hit.point)` after it wakes nearby vehicles inside a small radius. No Instantiate on the hot path. No Destroy on the same frame as the impulse.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "mistake",
+        text: "The mistake that froze a whole frame",
+      },
+      {
+        type: "paragraph",
+        text: "I left Continuous Dynamic on every parked car \"just in case\" a thrown prop clipped them. Continuous Dynamic on idle bodies is expensive for almost no gain. On the first phone build, dragging one car past a row of parked vans produced a single-frame spike I could feel in my hands. The Profiler pointed at Physics.Processing, not at my throw code.",
+      },
+      {
+        type: "paragraph",
+        text: "I flipped parked cars back to Discrete while kinematic, and only raised the woken car to Continuous Speculative for the throw. The spike left. Collisions against the curb stayed good enough for a mobile camera. The second freeze was unpooled smoke on every impact. Pooling and a hard max of two fire systems removed that hitch in the same play session.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "checklist",
+        text: "What has to be true on an Android build",
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          "Parked cars start kinematic with Discrete collision.",
+          "Wake only on grab, blast overlap, or a direct hit you care about.",
+          "Thrown props use BoxCollider hulls; render meshes stay mesh-only.",
+          "Explosion and fire VFX come from a pool with a low maxActive.",
+          "Settle and re-sleep wrecks so the solver shrinks again.",
+          "Profile on the phone, not only in the editor without a GPU.",
+        ],
+      },
+      {
+        type: "note",
+        title: "Related on this site",
+        text: "Mesh and control work for the same Unity 6 Android build lives in [the mobile mesh and joystick guide](/blog/unity-6-android-mesh-mobile-controls-fps).",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "tune-next",
+        text: "What I Would Tune Next",
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          "Distance-based sleep: cars behind the camera stay kinematic even after a far blast.",
+          "A cheaper \"dent\" material swap instead of swapping whole damaged meshes mid-throw.",
+          "Layer matrix cleanup so thrown cars ignore each other's minor scrapes until they slow down.",
+          "One shared audio one-shot pool for impacts, capped the same way as fire VFX.",
+          "A debug overlay that prints active Rigidbody count on device during a chase.",
+        ],
+      },
+      {
+        type: "paragraph",
+        text: "Destructible cars only feel free when most of them are asleep. Keep the street kinematic, wake the few the player touches, throw with box hulls, and never Instantiate a fresh explosion for every blast. That is what let my Unity 6 city block stay playable on a budget Android phone without a fancy GPU on the desk.",
+      },
+    ],
+  },
+  {
     slug: "unity-6-android-mesh-mobile-controls-fps",
     title:
       "How I Optimized 3D Character Meshes and Mobile Controls in Unity 6 Without Dropping FPS on Budget Android Phones",
