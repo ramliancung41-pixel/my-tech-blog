@@ -2,7 +2,248 @@ import type { Post } from "../posts";
 
 export const gameGuides: Post[] = [
   {
+    slug: "fixing-meshy-fbx-mixamo-weapon-alignment-unity-6",
+    title: "Fixing Meshy FBX Imports, Mixamo Rigging, and Weapon Alignment in Unity 6",
+    description:
+      "I unzip Meshy FBX files outside Assets, extract textures and drop URP Smoothness, clean the mesh in Blender for Mixamo, then socket weapons under mixamorig:RightHand in Unity 6.",
+    excerpt:
+      "Plastic albedo, a Mixamo auto-rig that failed on fused arms, and a rifle floating off the palm — the Meshy pipeline I now run on a Ryzen 5 5500 with no dedicated GPU.",
+    category: "Game Design",
+    date: "2026-12-25",
+    readingMinutes: 8,
+    featured: true,
+    author: "Ram Lian Cung",
+    coverImage: "/images/photo-to-3d-character.jpg",
+    coverAlt: "Generated 3D character reference beside a workstation monitor",
+    tags: ["Unity", "Meshy", "Mixamo", "Blender", "Characters"],
+    content: [
+      {
+        type: "paragraph",
+        text: "The first Meshy character I dropped into Unity 6 stood in a T-pose with a rifle hanging in the air beside the palm. Mixamo had accepted the mesh. The auto-rig finished. Idle played. The gun still floated a few centimeters off the fingers, and the albedo looked like wet plastic under URP. I build a 3D Unity 6 action game on a Ryzen 5 5500 with 16 GB of RAM and no dedicated GPU. Meshy AI and Mixamo are how I get characters moving without modeling every edge by hand. The import path is where the day usually dies.",
+      },
+      {
+        type: "paragraph",
+        text: "A raw Meshy export is a zip of an FBX, PBR maps, and 30,000 to 50,000 triangles. Mixamo wants arm gaps. Unity wants Humanoid. The weapon wants a bone that still exists after import.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "what-broke",
+        text: "What failed on the first import",
+      },
+      {
+        type: "paragraph",
+        text: "I unzipped the Meshy download straight into `Assets/`. Unity imported the FBX, the nested folders, and a second copy of every PNG. Then I dragged a Mixamo idle onto a Generic rig and parented the rifle to the character root. The editor still ran. The character looked chrome. The weapon missed the hand on every frame of the idle.",
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          "Textures stayed packed inside the FBX, so the URP material never picked up the Meshy albedo.",
+          "Shoulders were welded to the torso in a sloppy A-pose, and Mixamo mapped the arms to the chest.",
+          "`Optimize Game Objects` hid `mixamorig:RightHand`, so the rifle had nothing honest to parent to.",
+          "The live mesh was still 42,000 triangles, which the phone felt even if the laptop editor did not.",
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "fbx-textures",
+        text: "Unzip outside Assets, then extract textures",
+      },
+      {
+        type: "paragraph",
+        text: "I unzip the Meshy archive on the desktop first, outside the Unity project. Then I drag the `.fbx` together with the texture files into `Assets/Models/`. Unity sees the maps as real assets instead of buried import baggage.",
+      },
+      {
+        type: "list",
+        ordered: true,
+        items: [
+          "Select the FBX and open the Materials tab.",
+          "Set Location to `Extract Textures`. Point the extract at a folder next to the model, such as `Assets/Models/Hero/Textures`.",
+          "Create a URP Lit material, assign albedo, normal, and metallic-roughness maps, and drop that material on the mesh.",
+          "Dial Smoothness down to `0.2–0.35`. Meshy default maps plus a high Smoothness value read as plastic or chrome on cheap lighting.",
+        ],
+      },
+      {
+        type: "paragraph",
+        text: "I used to leave Smoothness near 0.5. The inspector looked fine in a dark Scene view. Under the game sun the jacket became a mirror. I ship 0.25 on cloth and 0.35 on a metal buckle.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "mixamo-prep",
+        text: "Clean the pose in Blender before Mixamo",
+      },
+      {
+        type: "paragraph",
+        text: "Mixamo is picky about arm gaps. A Meshy T-pose with the biceps fused to the ribs will auto-rig, then break on the first walk. I open Blender, switch to Edit Mode, and pull the arms until I can see daylight in the armpit.",
+      },
+      {
+        type: "list",
+        ordered: true,
+        items: [
+          "Stand the character on the world origin, facing forward.",
+          "Apply transforms with `Ctrl + A`. A leftover scale of 0.01 makes Mixamo tiny or huge.",
+          "Export the mesh only for the first Mixamo upload. Skip empties and cameras.",
+          "Upload to Mixamo, place the chin, wrists, elbows, knees, and groin markers, then watch the preview walk.",
+        ],
+      },
+      {
+        type: "paragraph",
+        text: "After the first rigged download, I grab extra clips as `Without Skin`. Walk, idle, and aim do not need another copy of the 4K textures. Unity retargets those clips onto the Humanoid avatar, and my 16 GB machine stops paging when I import ten animations.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "unity-humanoid",
+        text: "Switch the Rig tab to Humanoid",
+      },
+      {
+        type: "paragraph",
+        text: "The Mixamo FBX lands in Unity as Generic. Generic plays that one clip and refuses Mecanim retargeting. I select the base character FBX, open Rig, set Animation Type to Humanoid, Apply, then Configure.",
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          "Bone mapping warnings matter. A missing left hand or a jaw mapped to the head will twist the idle.",
+          "I leave `Optimize Game Objects` off. Optimization strips intermediate bones from the hierarchy, and I cannot attach a weapon to `mixamorig:RightHand` if that transform is gone.",
+          "Avatar definition stays `Create From This Model` on the character that owns the mesh. Extra Mixamo clips use `Copy From Other Avatar` against that Humanoid.",
+        ],
+      },
+      {
+        type: "paragraph",
+        text: "If Configure shows the arms as dotted, I go back to Blender, widen the pose, and re-upload. Fighting the mapping list for an hour is slower than a five-minute mesh cleanup.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "weapon-socket",
+        text: "Stop parenting the rifle to the bone origin",
+      },
+      {
+        type: "paragraph",
+        text: "`mixamorig:RightHand` is the wrist, not the palm. Parenting a gun prefab there with identity rotation sits the mesh through the forearm or beside the fingers. I create an empty child named `WeaponSocket` under `mixamorig:RightHand`, then enter Play Mode with Idle and Aim looping.",
+      },
+      {
+        type: "list",
+        ordered: true,
+        items: [
+          "Drop the weapon as a child of `WeaponSocket` so I can see it against the animated hand.",
+          "Nudge local position and rotation until the grip sits in the palm on Idle, then check Aim so the barrel still lines up with the camera.",
+          "Copy the `WeaponSocket` Transform values, exit Play Mode, and paste them back. Unity throws Play Mode edits away unless I copy first.",
+        ],
+      },
+      {
+        type: "paragraph",
+        text: "The prefab pivot should be the grip, not the muzzle. If Meshy or the gun FBX has a pivot at the origin of the world, I fix that on the weapon before I blame the socket. Runtime attach then stays a zero offset snap.",
+      },
+      {
+        type: "code",
+        language: "csharp",
+        filename: "Assets/Scripts/Weapons/WeaponSocketAttach.cs",
+        code: `using UnityEngine;
+
+public class WeaponSocketAttach : MonoBehaviour
+{
+    [SerializeField] Transform weaponSocket;
+    [SerializeField] GameObject weaponPrefab;
+
+    GameObject equipped;
+
+    void Awake()
+    {
+        if (weaponSocket == null)
+            weaponSocket = FindDeep(transform, "WeaponSocket");
+    }
+
+    void Start()
+    {
+        if (weaponPrefab != null)
+            Attach(weaponPrefab);
+    }
+
+    public void Attach(GameObject prefab)
+    {
+        if (prefab == null || weaponSocket == null) return;
+
+        if (equipped != null)
+            Destroy(equipped);
+
+        equipped = Instantiate(prefab, weaponSocket);
+        equipped.transform.localPosition = Vector3.zero;
+        equipped.transform.localRotation = Quaternion.identity;
+        equipped.transform.localScale = Vector3.one;
+    }
+
+    static Transform FindDeep(Transform root, string name)
+    {
+        if (root.name == name) return root;
+        for (int i = 0; i < root.childCount; i++)
+        {
+            var found = FindDeep(root.GetChild(i), name);
+            if (found != null) return found;
+        }
+        return null;
+    }
+}
+`,
+      },
+      {
+        type: "paragraph",
+        text: "I put this on the character root. Local offsets stay at zero. The Play Mode values on `WeaponSocket` do the aiming.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "decimate",
+        text: "Decimate before the phone sees the mesh",
+      },
+      {
+        type: "paragraph",
+        text: "A Meshy hero at 30,000 to 50,000 triangles is fine for a still. It is not fine for a crowd of enemies on a budget Android phone, and it is not kind to a Ryzen 5 5500 with no dedicated GPU when I fill a street. I add a Decimate modifier in Blender, collapse ratio until the silhouette still holds, and apply it before the Mixamo upload.",
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          "Target 6,000 to 12,000 triangles for a playable hero or named enemy.",
+          "Keep the face and hands denser than the coat if the camera ever gets close.",
+          "Re-check Mixamo markers after Decimate. Aggressive collapse can melt fingers into mittens.",
+          "Import one 1K albedo on mobile. The 4K Meshy map is a memory tax.",
+        ],
+      },
+      {
+        type: "paragraph",
+        text: "The same triangle cut is in [the Unity 6 Android mesh guide](/blog/unity-6-android-mesh-mobile-controls-fps). This laptop already stutters if I skip Decimate.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "differently",
+        text: "What I Would Do Differently Next Time",
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          "Decimate in Blender before the first Mixamo upload.",
+          "Name the socket `WeaponSocket` on every character so one attach script is enough.",
+          "Keep one URP cloth preset for Smoothness instead of eyeballing each Meshy import.",
+          "Download Mixamo clips only `Without Skin` from day one.",
+          "Store socket values per weapon, so a rifle does not reuse pistol offsets.",
+        ],
+      },
+      {
+        type: "paragraph",
+        text: "Meshy gets a mesh into the project. Mixamo gets it moving. Unity only looks right after extracted textures, a Humanoid rig I can still see, and a weapon socket fitted on a living idle. Applied scale and a first clip still follow the [low-poly character pipeline](/blog/low-poly-character-blender-unity).",
+      },
+    ],
+  },
+  {
     slug: "unity-6-destructible-throwable-vehicle-physics-mobile-fps",
+
     title: "How I Built Destructible and Throwable Vehicle Physics in Unity 6 Without Tanking Mobile FPS",
     description:
       "I keep parked city cars kinematic until a grab or RPG blast wakes them, swap MeshColliders for BoxCollider hulls when throwing, and pool explosion VFX so a Unity 6 Android street stays playable.",

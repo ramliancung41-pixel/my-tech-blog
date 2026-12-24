@@ -8,7 +8,7 @@ const footerColumns = [
     title: "Guides",
     links: [
       { href: "/blog", label: "Blog / Guides" },
-      { href: "/blog/unity-6-destructible-throwable-vehicle-physics-mobile-fps", label: "Latest guide" },
+      { href: "/blog/fixing-meshy-fbx-mixamo-weapon-alignment-unity-6", label: "Latest guide" },
       { href: "/rss.xml", label: "RSS feed" },
     ],
   },
