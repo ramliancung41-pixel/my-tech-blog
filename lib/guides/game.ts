@@ -2,7 +2,271 @@ import type { Post } from "../posts";
 
 export const gameGuides: Post[] = [
   {
+    slug: "supabase-admob-android-puzzle-game-load-times",
+    title: "How I Wired Supabase and Google AdMob Into a Lightweight Android Puzzle Game (Without Hurting Load Times)",
+    description:
+      "I keep Emoji Match progress on the phone, sync high scores through one Supabase table, and preload AdMob interstitials so ads never sit on the cold start.",
+    excerpt:
+      "Offline-first scores, a cooldown before the next interstitial, and Google test ad units before the Play Console bundle.",
+    category: "Game Design",
+    date: "2026-12-27",
+    readingMinutes: 8,
+    featured: true,
+    author: "Ram Lian Cung",
+    coverImage: "/images/postgres-query-index.jpg",
+    coverAlt: "Database query and index notes on a developer desk",
+    tags: ["Android", "AdMob", "Supabase", "Google Play", "Puzzle"],
+    content: [
+      {
+        type: "paragraph",
+        text: "The first release of Emoji Match opened, then sat on a blank board while the phone waited for ads and a score request. Levels already lived in local storage. The board did not need the network. I had still blocked the start screen on work that could finish in the background. On a cheap Android phone that hitch felt like a freeze, and a freeze is how a casual puzzle loses the next round.",
+      },
+      {
+        type: "paragraph",
+        text: "I ship Emoji Match (`com.ramlian.emojimatch`) through Google Play Console. It is a family matching game: campaign levels, stars, hearts in free play, and a ranks screen. Players can finish a board with the radio off. The public high-score table and AdMob are extras. They have to stay extras.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "supabase-table",
+        text: "One Supabase table instead of a custom Node server",
+      },
+      {
+        type: "paragraph",
+        text: "A casual puzzle does not need a VPS, a custom REST stack, and a cron to keep a leaderboard alive. I need a row per player: a display name, stars, levels cleared, and a best score. Supabase is Postgres with a table, Row Level Security, and a client the app can call. That is the whole backend for this game.",
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          "Table `player_scores` with `player_id`, `display_name`, `stars`, `levels_cleared`, `best_score`, `updated_at`.",
+          "RLS: anyone can read the top rows. A write only lands if it matches the device player id I store locally.",
+          "The anon key ships in the app. The service role key never does.",
+          "No custom Node process to patch when Play Console asks for a new binary.",
+        ],
+      },
+      {
+        type: "paragraph",
+        text: "The ranks screen reads local progress first. If the fetch fails, the player still sees their own stars. Seeded rival rows fill the board when the table is empty. That keeps the screen useful on a first install with no signal.",
+      },
+      {
+        type: "code",
+        language: "ts",
+        filename: "utils/playerScores.ts",
+        code: `import { createClient } from "@supabase/supabase-js";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+
+const supabase = createClient(
+  process.env.EXPO_PUBLIC_SUPABASE_URL!,
+  process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY!
+);
+
+const CACHE_KEY = "emojiMatch.scoreCache";
+
+export type ScoreRow = {
+  player_id: string;
+  display_name: string;
+  stars: number;
+  levels_cleared: number;
+  best_score: number;
+};
+
+export async function fetchTopScores(limit = 20): Promise<ScoreRow[]> {
+  const { data, error } = await supabase
+    .from("player_scores")
+    .select("player_id, display_name, stars, levels_cleared, best_score")
+    .order("stars", { ascending: false })
+    .limit(limit);
+
+  if (error || !data) {
+    const cached = await AsyncStorage.getItem(CACHE_KEY);
+    return cached ? (JSON.parse(cached) as ScoreRow[]) : [];
+  }
+
+  await AsyncStorage.setItem(CACHE_KEY, JSON.stringify(data));
+  return data;
+}
+
+export async function upsertMyScore(row: ScoreRow): Promise<void> {
+  const { error } = await supabase.from("player_scores").upsert(row, {
+    onConflict: "player_id",
+  });
+  // Offline is fine. Local progress already saved. Retry on the next win.
+  if (error) return;
+}
+`,
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "offline-first",
+        text: "Offline-first when mobile data drops",
+      },
+      {
+        type: "paragraph",
+        text: "Campaign stars, hearts, and best times stay in AsyncStorage. A win writes locally, then I try `upsertMyScore`. If the insert times out, I do not roll back the stars. The next successful win, or the next time the ranks screen opens with a network, I send the latest local row. Last write wins for one device. That is enough for a matching game.",
+      },
+      {
+        type: "list",
+        ordered: true,
+        items: [
+          "Save the level result to disk before any network call.",
+          "Fetch the leaderboard with a short timeout. On failure, show the cached list.",
+          "Never block level select on Supabase. The board has to open with the radio off.",
+          "Retry the upsert in the background. Do not pop an error dialog for a lost score sync.",
+        ],
+      },
+      {
+        type: "paragraph",
+        text: "The Play listing already promises offline play after install. If ranks or ads stall the splash, that promise is a lie. I initialize Mobile Ads after the first screen paints, and I fetch scores when the player opens Ranks, not on every cold start.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "admob-mistake",
+        text: "The interstitial that fired too early",
+      },
+      {
+        type: "paragraph",
+        text: "My first AdMob pass showed an interstitial the moment a level failed, and another on app launch. Retention dropped. Kids and parents closed the app. That pattern also sits close to AdMob policy trouble: unexpected full-screen ads, ads that look like part of the game, and accidental clicks. Families ads on Play are stricter. A full-screen unit on failure felt like a punishment, not a break.",
+      },
+      {
+        type: "paragraph",
+        text: "I pulled launch and fail interstitials. Rewarded ads stay opt-in: extra time, restore hearts, or unlock a level after the player taps Watch. Banners sit in a labeled slot with gap from the controls. Interstitials only run after a natural round break, and only with a cooldown.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "preload-cooldown",
+        text: "Preload in the background, show after a break",
+      },
+      {
+        type: "paragraph",
+        text: "I preload the next interstitial while the player is on the level map. When a campaign win returns to that map, a counter ticks. Every second win, I show the already-loaded ad, then start the next preload. A cooldown timestamp in storage stops a second interstitial if the player clears boards quickly. If the ad is not ready, I skip it. I never stall the map waiting for fill.",
+      },
+      {
+        type: "code",
+        language: "ts",
+        filename: "utils/interstitialGate.ts",
+        code: `import AsyncStorage from "@react-native-async-storage/async-storage";
+import {
+  InterstitialAd,
+  AdEventType,
+  TestIds,
+} from "react-native-google-mobile-ads";
+
+// Debug builds use Google test units. Swap to the live unit only in release.
+const UNIT_ID = __DEV__
+  ? TestIds.INTERSTITIAL
+  : "ca-app-pub-xxxxxxxxxxxxxxxx/yyyyyyyyyy";
+
+const COOLDOWN_MS = 90_000;
+const LAST_SHOW_KEY = "emojiMatch.lastInterstitialAt";
+
+let preloaded: InterstitialAd | null = null;
+
+export function preloadInterstitial(): void {
+  if (preloaded?.loaded) return;
+  const ad = InterstitialAd.createForAdRequest(UNIT_ID);
+  preloaded = ad;
+  ad.addAdEventListener(AdEventType.ERROR, () => {
+    if (preloaded === ad) preloaded = null;
+  });
+  ad.load();
+}
+
+export async function showInterstitialAfterRoundBreak(): Promise<void> {
+  const raw = await AsyncStorage.getItem(LAST_SHOW_KEY);
+  const last = raw ? Number(raw) : 0;
+  if (Date.now() - last < COOLDOWN_MS) return;
+
+  const ad = preloaded?.loaded ? preloaded : null;
+  preloaded = null;
+  if (!ad) {
+    preloadInterstitial();
+    return;
+  }
+
+  await AsyncStorage.setItem(LAST_SHOW_KEY, String(Date.now()));
+  await new Promise<void>((resolve) => {
+    const done = () => {
+      preloadInterstitial();
+      resolve();
+    };
+    ad.addAdEventListener(AdEventType.CLOSED, done);
+    ad.addAdEventListener(AdEventType.ERROR, done);
+    void ad.show().catch(done);
+  });
+}
+`,
+      },
+      {
+        type: "paragraph",
+        text: "Debug builds stay on `TestIds.INTERSTITIAL` and the other Google sample units. A live unit on a developer phone that I tap while testing is how invalid traffic starts. Release builds use the real unit ids. I do not click my own live ads.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "play-app-ads",
+        text: "Play Console website URL and app-ads.txt",
+      },
+      {
+        type: "paragraph",
+        text: "AdMob wants the developer website URL from the Play listing, and it crawls `app-ads.txt` on that domain root. Website `ads.txt` for AdSense is a different file. I keep the publisher line in the same shape: `google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0`. After a listing change I open the HTTPS URL in a browser and confirm a plain-text 200, not an HTML 404.",
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          "Play Console → Store listing → website URL matches the domain that hosts `app-ads.txt`.",
+          "Debug and internal testing stay on Google test ad unit IDs.",
+          "Internal track first. Only then upload the release AAB.",
+          "Child-directed / Families settings stay on before any ad request, because this listing is a family puzzle.",
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "load-times",
+        text: "What actually protected load time",
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          "First paint uses local assets and local save data.",
+          "Mobile Ads initialize after that paint, not on the critical path.",
+          "Interstitials preload on the map, not on the splash.",
+          "Score fetch runs when Ranks opens, with a cache fallback.",
+          "A missing ad skips. The player is never held on a spinner for fill.",
+        ],
+      },
+      {
+        type: "heading",
+        level: 2,
+        id: "improve-next",
+        text: "What I Would Improve Next",
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          "Put `app-ads.txt` on the developer domain and re-check it after every Play website URL edit.",
+          "Queue failed score upserts in AsyncStorage and flush them when NetInfo reports online.",
+          "Cap leaderboard payloads to name and stars so ranks stay cheap on 3G.",
+          "Preload the rewarded unit when the hearts modal is about to open, still without showing it until the player taps.",
+          "Add a Play pre-launch check that the release build does not request test units, and that debug builds never request live units.",
+        ],
+      },
+      {
+        type: "paragraph",
+        text: "Emoji Match stays a local puzzle first. Supabase holds the public score row. AdMob waits for a round break. Load time belongs to the board, not to the network.",
+      },
+    ],
+  },
+  {
     slug: "fixing-meshy-fbx-mixamo-weapon-alignment-unity-6",
+
     title: "Fixing Meshy FBX Imports, Mixamo Rigging, and Weapon Alignment in Unity 6",
     description:
       "I unzip Meshy FBX files outside Assets, extract textures and drop URP Smoothness, clean the mesh in Blender for Mixamo, then socket weapons under mixamorig:RightHand in Unity 6.",
